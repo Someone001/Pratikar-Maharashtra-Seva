@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../lib/i18n';
 import { useVault } from '../vault/VaultContext';
-import { InstallButtons } from '../pwa/InstallButtons';
+import { PanicButton } from '../../components/PanicButton';
+import { evaluatePassphraseStrength } from '../../lib/passphrase';
 import {
   capturePhotoFrame,
   startMediaCapture,
@@ -12,12 +13,19 @@ const SYSTEM_FONT = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", s
 
 export const NotesLockView: React.FC = () => {
   const { t, language, setLanguage } = useI18n();
-  const { isInitialized, initVault, unlock } = useVault();
+  const { isInitialized, notesMode, initVault, unlock, triggerQuickExit } = useVault();
 
+  // First-run two-password setup
+  const [mainPass, setMainPass] = useState('');
+  const [notesPass, setNotesPass] = useState('');
+  const [setupError, setSetupError] = useState<string | null>(null);
+
+  // Login state
   const [passcode, setPasscode] = useState('');
-  const [setupHintError, setSetupHintError] = useState<string | null>(null);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
+  // Quick capture state
   const [activeMode, setActiveMode] = useState<'audio' | 'video' | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
   const controllerRef = useRef<ActiveRecordingController | null>(null);
@@ -53,26 +61,38 @@ export const NotesLockView: React.FC = () => {
     window.setTimeout(() => setSavedNotice(false), 3000);
   };
 
+  const mainStrength = mainPass ? evaluatePassphraseStrength(mainPass) : null;
+  const notesStrength = notesPass ? evaluatePassphraseStrength(notesPass) : null;
+
   const handleSetupSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSetupHintError(null);
-    if (passcode.trim().length < 6) {
-      setSetupHintError(t('notesApp.passcodeMinHint'));
+    setSetupError(null);
+    if (mainPass.trim().length < 6 || notesPass.trim().length < 6) {
+      setSetupError(t('notesApp.passcodeMinHint'));
+      return;
+    }
+    if (mainPass === notesPass) {
+      setSetupError(t('notesApp.passMustDiffer'));
       return;
     }
     setIsBusy(true);
-    await initVault(passcode);
+    await initVault(mainPass, notesPass);
     setIsBusy(false);
-    setPasscode('');
+    setMainPass('');
+    setNotesPass('');
   };
 
   const handleUnlockSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!passcode.trim() || isBusy) return;
+    setLoginError(null);
     setIsBusy(true);
-    await unlock(passcode);
+    const ok = await unlock(passcode);
     setIsBusy(false);
     setPasscode('');
+    if (!ok) {
+      setLoginError(t('notesApp.invalidPassword'));
+    }
   };
 
   const handleVoiceOrVideo = async (kind: 'audio' | 'video') => {
@@ -117,7 +137,7 @@ export const NotesLockView: React.FC = () => {
       await capturePhotoFrame({});
       showBriefSaved();
     } catch {
-      // Ignore camera unavailable error quietly in Notes mode
+      // Ignore camera unavailable error quietly
     } finally {
       setIsBusy(false);
     }
@@ -126,10 +146,10 @@ export const NotesLockView: React.FC = () => {
   return (
     <div
       style={{ fontFamily: SYSTEM_FONT }}
-      className="min-h-screen bg-[#FAF6EE] text-[#1C1917] px-4 py-8"
+      className="min-h-screen bg-[#FAF6EE] text-[#1C1917] px-4 py-6"
     >
-      <div className="mx-auto max-w-md space-y-6">
-        <header className="flex items-center justify-between">
+      <div className="mx-auto max-w-md space-y-5">
+        <header className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
@@ -137,84 +157,158 @@ export const NotesLockView: React.FC = () => {
             >
               📝
             </span>
-            <h1 className="text-xl font-bold text-[#1C1917]">{t('notesApp.appTitle')}</h1>
+            <h1 className="text-xl font-semibold text-[#1C1917]">{t('notesApp.appTitle')}</h1>
           </div>
 
-          <div className="flex gap-1.5" role="group" aria-label="Language">
-            {(['en', 'mr', 'hi'] as const).map((code) => (
+          <div className="flex items-center gap-2">
+            <div className="flex gap-1" role="group" aria-label="Language">
+              {(['en', 'mr', 'hi'] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLanguage(code)}
+                  className={`min-h-[40px] rounded-lg px-2.5 text-base font-medium border transition-colors ${
+                    language === code
+                      ? 'bg-[#FEF3C7] border-[#D97706] text-[#92400E] font-semibold'
+                      : 'bg-[#FFFDF7] border-[#E7DEC8] text-[#57534E]'
+                  }`}
+                >
+                  {code === 'en' ? 'EN' : code === 'mr' ? 'म' : 'हि'}
+                </button>
+              ))}
+            </div>
+
+            {!notesMode ? (
+              <PanicButton />
+            ) : (
               <button
-                key={code}
                 type="button"
-                onClick={() => setLanguage(code)}
-                className={`min-h-[40px] rounded-lg px-2.5 text-base font-medium border transition-colors ${
-                  language === code
-                    ? 'bg-[#FEF3C7] border-[#D97706] text-[#92400E] font-bold'
-                    : 'bg-[#FFFDF7] border-[#E7DEC8] text-[#57534E]'
-                }`}
+                onClick={() => void triggerQuickExit()}
+                className="min-h-[40px] rounded-lg bg-[#1C1917] px-3 text-base font-semibold text-white"
               >
-                {code === 'en' ? 'EN' : code === 'mr' ? 'म' : 'हि'}
+                {t('notesApp.exitBtn')}
               </button>
-            ))}
+            )}
           </div>
         </header>
 
         <main className="space-y-5">
-          <section className="rounded-2xl border border-[#E7DEC8] bg-[#FFFDF7] p-6 shadow-sm space-y-4">
-            <div className="space-y-1">
-              <h2 className="text-xl font-bold text-[#1C1917]">
-                {isInitialized ? t('notesApp.lockedTitle') : t('notesApp.createPasscodeTitle')}
-              </h2>
-              <p className="text-base text-[#57534E]">
-                {isInitialized
-                  ? t('notesApp.lockedSubtitle')
-                  : t('notesApp.createPasscodeSubtitle')}
-              </p>
-            </div>
-
-            <form
-              onSubmit={isInitialized ? handleUnlockSubmit : handleSetupSubmit}
-              className="space-y-4"
-            >
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="notes-passcode-input"
-                  className="block text-base font-medium text-[#1C1917]"
-                >
-                  {t('notesApp.passcodeLabel')}
-                </label>
-                <input
-                  id="notes-passcode-input"
-                  type="password"
-                  value={passcode}
-                  onChange={(e) => setPasscode(e.target.value)}
-                  placeholder="••••••"
-                  autoComplete={isInitialized ? 'current-password' : 'new-password'}
-                  className="w-full min-h-[48px] rounded-xl border border-[#D6CCBA] bg-white px-4 py-2.5 text-base text-[#1C1917] placeholder:text-[#A8A29E] focus:outline-none focus:ring-2 focus:ring-[#D97706]"
-                />
-                {setupHintError && (
-                  <p role="alert" className="text-base font-medium text-[#B91C1C]">
-                    {setupHintError}
-                  </p>
-                )}
+          {!isInitialized ? (
+            <section className="rounded-2xl border border-[#E7DEC8] bg-[#FFFDF7] p-6 space-y-4">
+              <div className="space-y-1">
+                <h2 className="text-xl font-semibold text-[#1C1917]">
+                  {t('notesApp.createPasswordsTitle')}
+                </h2>
+                <p className="text-base text-[#57534E]">{t('notesApp.twoPassNote')}</p>
               </div>
 
-              <button
-                type="submit"
-                disabled={isBusy}
-                className="w-full min-h-[48px] rounded-xl bg-[#D97706] hover:bg-[#B45309] px-5 py-3 text-base font-bold text-white transition-colors disabled:opacity-60"
-              >
-                {isBusy
-                  ? t('notesApp.openingBtn')
-                  : isInitialized
-                    ? t('notesApp.openBtn')
-                    : t('notesApp.savePasscodeBtn')}
-              </button>
-            </form>
-          </section>
+              <form onSubmit={handleSetupSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="setup-main-pass"
+                    className="block text-base font-medium text-[#1C1917]"
+                  >
+                    {t('notesApp.mainPassLabel')}
+                  </label>
+                  <input
+                    id="setup-main-pass"
+                    type="password"
+                    value={mainPass}
+                    onChange={(e) => setMainPass(e.target.value)}
+                    placeholder="••••••"
+                    autoComplete="new-password"
+                    className="w-full min-h-[48px] rounded-xl border border-[#D6CCBA] bg-white px-4 py-2.5 text-base text-[#1C1917]"
+                  />
+                  {mainStrength && (
+                    <p className="text-sm text-[#57534E]">{t(mainStrength.feedbackKey)}</p>
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="setup-notes-pass"
+                    className="block text-base font-medium text-[#1C1917]"
+                  >
+                    {t('notesApp.notesPassLabel')}
+                  </label>
+                  <input
+                    id="setup-notes-pass"
+                    type="password"
+                    value={notesPass}
+                    onChange={(e) => setNotesPass(e.target.value)}
+                    placeholder="••••••"
+                    autoComplete="new-password"
+                    className="w-full min-h-[48px] rounded-xl border border-[#D6CCBA] bg-white px-4 py-2.5 text-base text-[#1C1917]"
+                  />
+                  {notesStrength && (
+                    <p className="text-sm text-[#57534E]">{t(notesStrength.feedbackKey)}</p>
+                  )}
+                </div>
+
+                {setupError && (
+                  <p role="alert" className="text-base font-medium text-[#B91C1C]">
+                    {setupError}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isBusy}
+                  className="w-full min-h-[48px] rounded-xl bg-[#D97706] hover:bg-[#B45309] px-5 py-3 text-base font-semibold text-white transition-colors disabled:opacity-60"
+                >
+                  {isBusy ? t('notesApp.openingBtn') : t('notesApp.savePasscodesBtn')}
+                </button>
+              </form>
+            </section>
+          ) : (
+            <section className="rounded-2xl border border-[#E7DEC8] bg-[#FFFDF7] p-6 space-y-4">
+              <div className="space-y-1">
+                <h2 className="text-xl font-semibold text-[#1C1917]">
+                  {t('notesApp.lockedTitle')}
+                </h2>
+                <p className="text-base text-[#57534E]">{t('notesApp.lockedSubtitle')}</p>
+              </div>
+
+              <form onSubmit={handleUnlockSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="notes-passcode-input"
+                    className="block text-base font-medium text-[#1C1917]"
+                  >
+                    {t('notesApp.passcodeLabel')}
+                  </label>
+                  <input
+                    id="notes-passcode-input"
+                    type="password"
+                    value={passcode}
+                    onChange={(e) => setPasscode(e.target.value)}
+                    placeholder="••••••"
+                    autoComplete="current-password"
+                    className="w-full min-h-[48px] rounded-xl border border-[#D6CCBA] bg-white px-4 py-2.5 text-base text-[#1C1917]"
+                  />
+                  {loginError && (
+                    <p role="alert" className="text-base font-medium text-[#B91C1C]">
+                      {loginError}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isBusy}
+                  className="w-full min-h-[48px] rounded-xl bg-[#D97706] hover:bg-[#B45309] px-5 py-3 text-base font-semibold text-white transition-colors disabled:opacity-60"
+                >
+                  {isBusy ? t('notesApp.openingBtn') : t('notesApp.openBtn')}
+                </button>
+              </form>
+            </section>
+          )}
 
           {isInitialized && (
-            <section className="rounded-2xl border border-[#E7DEC8] bg-[#FFFDF7] p-5 shadow-sm space-y-3">
-              <h3 className="text-base font-bold text-[#1C1917]">{t('notesApp.quickNotesTitle')}</h3>
+            <section className="rounded-2xl border border-[#E7DEC8] bg-[#FFFDF7] p-5 space-y-3">
+              <h3 className="text-base font-semibold text-[#1C1917]">
+                {t('notesApp.quickNotesTitle')}
+              </h3>
 
               {savedNotice && (
                 <p
@@ -230,9 +324,9 @@ export const NotesLockView: React.FC = () => {
                   type="button"
                   onClick={handleStopRecording}
                   disabled={isBusy}
-                  className="w-full min-h-[48px] rounded-xl bg-[#B91C1C] px-4 py-3 text-base font-bold text-white"
+                  className="w-full min-h-[48px] rounded-xl bg-[#B91C1C] px-4 py-3 text-base font-semibold text-white"
                 >
-                  ⏹ {t('notesApp.stopBtn')}
+                  {t('notesApp.stopBtn')}
                 </button>
               ) : (
                 <div className="grid grid-cols-3 gap-2">
@@ -267,7 +361,6 @@ export const NotesLockView: React.FC = () => {
               )}
             </section>
           )}
-          <InstallButtons mode="notes" />
         </main>
       </div>
     </div>

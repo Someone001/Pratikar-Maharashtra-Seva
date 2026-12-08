@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import type { Vault } from '../../types';
 import { createVault, unlockVault } from '../../lib/crypto';
-import { abortAllActiveCaptures } from '../../lib/capture';
+import { abortAllActiveCaptures, stopAllActiveCapturesAndSave } from '../../lib/capture';
 import {
   getVaultMetadata,
   hasVault,
@@ -82,7 +82,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     try {
-      abortAllActiveCaptures();
+      void stopAllActiveCapturesAndSave().catch(() => {
+        abortAllActiveCaptures();
+      });
     } catch {
       // Ignore capture cleanup errors
     }
@@ -120,9 +122,6 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const triggerQuickExit = useCallback(async () => {
     lock(true);
-    if (isNotesModeActive()) {
-      return;
-    }
     let destination = 'https://www.google.com';
     try {
       const settings = await getSettings();
@@ -132,7 +131,6 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch {
       // Fallback destination on storage error
     }
-    // Replace history entry so browser Back does not re-open the app
     window.location.replace(destination);
   }, [lock]);
 
@@ -256,6 +254,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         lock(true);
       }
     };
+    const handleFreezeOrResume = () => {
+      lock(true);
+    };
 
     window.addEventListener('mousemove', handleUserActivity);
     window.addEventListener('keydown', handleUserActivity);
@@ -263,6 +264,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     window.addEventListener('pagehide', handlePageHide);
     window.addEventListener('pageshow', handlePageShow);
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('freeze', handleFreezeOrResume);
+    document.addEventListener('resume', handleFreezeOrResume);
 
     return () => {
       if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
@@ -272,6 +275,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       window.removeEventListener('pagehide', handlePageHide);
       window.removeEventListener('pageshow', handlePageShow);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('freeze', handleFreezeOrResume);
+      document.removeEventListener('resume', handleFreezeOrResume);
     };
   }, [activeKey, isNotesUnlocked, resetIdleTimer, lock]);
 
@@ -300,15 +305,16 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (!vault) return false;
 
       const result = await unlockVault(passphrase, vault);
-      if (!result || (isNotesModeActive() && result.slotIndex !== 0)) {
-        if (isNotesModeActive()) {
-          setActiveKey(null);
-          setActivePrivateKey(null);
-          setActiveSlotIndex(null);
-          setIsNotesUnlocked(true);
-          return true;
-        }
+      if (!result) {
         return false;
+      }
+
+      if (result.slotIndex === 1) {
+        setActiveKey(null);
+        setActivePrivateKey(null);
+        setActiveSlotIndex(1);
+        setIsNotesUnlocked(true);
+        return true;
       }
 
       const { key, slotIndex } = result;

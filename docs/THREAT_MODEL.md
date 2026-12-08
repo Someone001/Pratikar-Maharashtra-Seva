@@ -30,7 +30,7 @@ Pratikar models five distinct adversary classes:
   * **Instant Quick Exit**: In normal browser mode, pressing `Escape` twice rapidly or clicking Quick Exit unloads keys from RAM and redirects to a benign destination. In Notes mode, it locks immediately back to the Notes lock screen.
   * **Multi-Tab Synchronization**: When locked in one browser tab, a broadcast message via `BroadcastChannel` instantly locks all concurrent open tabs.
 * **Honest Limitations**:
-  * **Open-Source Code**: The source code is open source, so anyone who inspects the codebase or app bundle can see that Notes mode exists.
+  * **Open-Source Code & Login Behaviour**: The source code is open source, so anyone who inspects the codebase or app bundle can see that Notes mode exists. In addition, entering a non-matching password displays `"Invalid password"` like a standard login screen, so the two-password design only protects against a quick casual look rather than determined scrutiny.
   * **Installed Name & Icon Visibility**: Even when installed as "Notes" with a notepad icon, the installed app name and icon remain visible on the home screen and app drawer.
   * **Forensic Storage Inspection**: IndexedDB object store names (`cases`, `evidence`, `capture_inbox`, etc.) and record counts can be examined forensically on raw device storage. Therefore, Notes mode provides **plausible deniability against casual, immediate coercion only** (e.g., someone demanding you unlock the app in front of them), **not** against a forensic examiner inspecting device storage.
   * If the attacker observes the screen while the victim is actively using the unlocked real app in plain view, software cannot prevent visual surveillance.

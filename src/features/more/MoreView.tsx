@@ -77,6 +77,9 @@ export const MoreView: React.FC = () => {
           <p>{t('about.legalBody')}</p>
           <p>{t('about.limitsBody')}</p>
           <p>{t('about.verifyBody')}</p>
+          <p className="text-sm text-muted-foreground">
+            Build: {typeof __APP_BUILD_VERSION__ !== 'undefined' ? __APP_BUILD_VERSION__ : 'dev'}
+          </p>
         </div>
       </details>
     </div>

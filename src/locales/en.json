@@ -18,7 +18,8 @@
     "settings": "Settings",
     "lockVault": "Lock",
     "getHelp": "Get help",
-    "more": "More"
+    "more": "More",
+    "installBtn": "Install"
   },
   "onboarding": {
     "title": "Welcome to Pratikar",
@@ -551,6 +552,14 @@
     "addToHomeBtn": "Add to home screen",
     "installedStatus": "Added to home screen",
     "iosInstallHint": "On iPhone or iPad, tap Share, then Add to Home Screen.",
-    "manualInstallHint": "Open your browser menu and choose Add to Home screen."
+    "manualInstallHint": "Open your browser menu and choose Add to Home screen.",
+    "createPasswordsTitle": "Create passwords",
+    "twoPassNote": "Use the Notes password if someone makes you open the phone.",
+    "mainPassLabel": "Main password",
+    "notesPassLabel": "Notes password",
+    "passMustDiffer": "Main password and Notes password must be different.",
+    "savePasscodesBtn": "Save passwords",
+    "invalidPassword": "Invalid password",
+    "exitBtn": "Exit"
   }
 }

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useI18n } from '../../lib/i18n';
-import { useVault } from '../vault/VaultContext';
 import {
   formatRelativeNoteDate,
   loadNotesStore,
@@ -16,7 +15,6 @@ type FolderFilter = 'all' | NoteFolder | 'deleted';
 
 export const NotesAppView: React.FC = () => {
   const { t, language } = useI18n();
-  const { lock } = useVault();
 
   const [notes, setNotes] = useState<RealisticNote[]>(() => loadNotesStore(language));
   const [folder, setFolder] = useState<FolderFilter>('all');
@@ -194,13 +192,6 @@ export const NotesAppView: React.FC = () => {
               className="min-h-[48px] rounded-xl bg-[#D97706] hover:bg-[#B45309] px-4 py-2 text-base font-bold text-white"
             >
               + {t('notesApp.newNoteBtn')}
-            </button>
-            <button
-              type="button"
-              onClick={() => lock(true)}
-              className="min-h-[48px] rounded-xl border border-[#D6CCBA] bg-[#FAF6EE] px-4 py-2 text-base font-medium text-[#1C1917]"
-            >
-              🔒 {t('notesApp.lockBtn')}
             </button>
           </div>
         </div>

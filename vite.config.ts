@@ -2,6 +2,21 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'path';
+import { execSync } from 'node:child_process';
+
+function getBuildVersion(): string {
+  try {
+    const sha = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+    const date = new Date().toISOString().slice(0, 10);
+    return `${sha} (${date})`;
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+const appBuildVersion = getBuildVersion();
 
 function normalizeBasePath(raw: string | undefined): string {
   const trimmed = (raw ?? '/').trim();
@@ -59,6 +74,9 @@ function neutralManifestPlugin(scopePath: string): Plugin {
 // https://vitejs.dev/config/
 export default defineConfig({
   base: basePath,
+  define: {
+    __APP_BUILD_VERSION__: JSON.stringify(appBuildVersion),
+  },
   plugins: [
     react(),
     neutralManifestPlugin(basePath),

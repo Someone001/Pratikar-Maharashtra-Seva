@@ -18,7 +18,8 @@
     "settings": "सेटिंग्स",
     "lockVault": "लॉक",
     "getHelp": "मदद पाएं",
-    "more": "अधिक"
+    "more": "अधिक",
+    "installBtn": "इंस्टॉल"
   },
   "onboarding": {
     "title": "प्रतिकार में आपका स्वागत है",
@@ -551,6 +552,14 @@
     "addToHomeBtn": "होम स्क्रीन पर जोड़ें",
     "installedStatus": "होम स्क्रीन पर जोड़ा गया",
     "iosInstallHint": "आईफोन या आईपैड पर Share दबाएं, फिर Add to Home Screen चुनें।",
-    "manualInstallHint": "ब्राउज़र मेन्यू खोलें और Add to Home screen चुनें।"
+    "manualInstallHint": "ब्राउज़र मेन्यू खोलें और Add to Home screen चुनें।",
+    "createPasswordsTitle": "पासवर्ड बनाएं",
+    "twoPassNote": "अगर कोई फोन खोलने को मजबूर करे, तो नोट्स पासवर्ड का उपयोग करें।",
+    "mainPassLabel": "मुख्य पासवर्ड",
+    "notesPassLabel": "नोट्स पासवर्ड",
+    "passMustDiffer": "मुख्य पासवर्ड और नोट्स पासवर्ड अलग-अलग होने चाहिए।",
+    "savePasscodesBtn": "पासवर्ड सहेजें",
+    "invalidPassword": "गलत पासवर्ड",
+    "exitBtn": "बाहर जाएं"
   }
 }

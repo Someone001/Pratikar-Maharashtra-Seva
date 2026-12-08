@@ -1,13 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { HashRouter, Routes, Route, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useVault } from '../features/vault/VaultContext';
+import { usePwa } from '../features/pwa/PwaContext';
 import { useI18n } from '../lib/i18n';
 import { getSettings, getCases } from '../lib/storage';
 import type { CaseRecord, PlaintextSettings } from '../types';
 import { Layout } from './Layout';
-import { LanguagePickerView } from '../features/onboarding/LanguagePickerView';
-import { UnlockView } from '../features/vault/UnlockView';
-import { DailyNotesView } from '../features/decoy/DailyNotesView';
 import { SampleDataView } from '../features/more/SampleDataView';
 import { HomeView } from '../features/home/HomeView';
 import { NewCaseWizard } from '../features/cases/NewCaseWizard';
@@ -73,9 +71,17 @@ const AppContent: React.FC = () => {
     isCorruptVault,
     startFresh,
   } = useVault();
+  const { isUpdateAvailable, applyUpdate } = usePwa();
   const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Auto-activate pending service worker update while locked
+  useEffect(() => {
+    if (isUpdateAvailable && !isUnlocked && !isNotesUnlocked) {
+      void applyUpdate(false);
+    }
+  }, [isUpdateAvailable, isUnlocked, isNotesUnlocked, applyUpdate]);
 
   useEffect(() => {
     if (location.pathname === '/notes' && !notesMode) {
@@ -99,25 +105,10 @@ const AppContent: React.FC = () => {
     }
   }, [isInitialized, isUnlocked, isNotesUnlocked, notesMode, location.pathname, navigate]);
 
-  const [hasChosenLanguage, setHasChosenLanguage] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('pratikar_lang_chosen') === '1';
-    } catch {
-      return false;
-    }
-  });
-
-  // Reset language picker & activeCase when vault is wiped
+  // Reset activeCase when vault is wiped
   useEffect(() => {
     if (!isInitialized) {
       setActiveCase(null);
-      try {
-        if (localStorage.getItem('pratikar_lang_chosen') !== '1') {
-          setHasChosenLanguage(false);
-        }
-      } catch {
-        setHasChosenLanguage(false);
-      }
     }
   }, [isInitialized]);
 
@@ -192,7 +183,6 @@ const AppContent: React.FC = () => {
           type="button"
           onClick={async () => {
             await startFresh();
-            setHasChosenLanguage(false);
             navigate('/');
           }}
           className="min-h-[48px] rounded-lg bg-primary px-6 py-3 text-sm font-bold text-primary-foreground"
@@ -203,23 +193,12 @@ const AppContent: React.FC = () => {
     );
   }
 
-  if (notesMode && !isUnlocked) {
-    if (isNotesUnlocked) {
-      return <NotesAppView />;
-    }
+  if (isNotesUnlocked || activeSlotIndex === 1) {
+    return <NotesAppView />;
+  }
+
+  if (!isInitialized || !isUnlocked) {
     return <NotesLockView />;
-  }
-
-  if (!isInitialized && !hasChosenLanguage) {
-    return <LanguagePickerView onSelected={() => setHasChosenLanguage(true)} />;
-  }
-
-  if (isInitialized && !isUnlocked) {
-    return <UnlockView />;
-  }
-
-  if (activeSlotIndex === 1) {
-    return <DailyNotesView />;
   }
 
   return (

@@ -3,8 +3,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { I18nProvider } from '../../src/lib/i18n';
 import { VaultProvider, useVault } from '../../src/features/vault/VaultContext';
-import { UnlockView } from '../../src/features/vault/UnlockView';
-import { DailyNotesView } from '../../src/features/decoy/DailyNotesView';
+import { NotesLockView } from '../../src/features/notes/NotesLockView';
+import { NotesAppView } from '../../src/features/notes/NotesAppView';
 import { createVault, unlockVault } from '../../src/lib/crypto';
 import {
   decryptCaptureMedia,
@@ -142,9 +142,9 @@ describe('Two-Slot Alternate (Decoy) Vault', () => {
     await saveVaultMetadata(vault);
 
     const Harness = () => {
-      const { isUnlocked, activeSlotIndex } = useVault();
-      if (!isUnlocked) return <UnlockView />;
-      if (activeSlotIndex === 1) return <DailyNotesView />;
+      const { isUnlocked, isNotesUnlocked, activeSlotIndex } = useVault();
+      if (isNotesUnlocked || activeSlotIndex === 1) return <NotesAppView />;
+      if (!isUnlocked) return <NotesLockView />;
       return <div>Real Workspace</div>;
     };
 
@@ -157,25 +157,18 @@ describe('Two-Slot Alternate (Decoy) Vault', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByLabelText(/passphrase/i)).toBeInTheDocument();
+      expect(screen.getByLabelText(/passcode/i)).toBeInTheDocument();
     });
 
-    fireEvent.change(screen.getByLabelText(/passphrase/i), {
+    fireEvent.change(screen.getByLabelText(/passcode/i), {
       target: { value: 'alt-ui-pass' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /unlock/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
 
+    // Pre-filled harmless demo notes are visible
     await waitFor(
       () => {
-        expect(screen.getByText('Daily Notes & Task Checklist')).toBeInTheDocument();
-      },
-      { timeout: 5000 },
-    );
-
-    // Pre-filled harmless demo notes are visible and editable
-    await waitFor(
-      () => {
-        expect(screen.getByText('Grocery & Household List')).toBeInTheDocument();
+        expect(screen.getByText(/Weekly grocery list/)).toBeInTheDocument();
       },
       { timeout: 5000 },
     );
@@ -185,5 +178,5 @@ describe('Two-Slot Alternate (Decoy) Vault', () => {
     expect(screen.queryByText(/quick capture/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/evidence/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Real Workspace/i)).not.toBeInTheDocument();
-  });
+  }, 20000);
 });

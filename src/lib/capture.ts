@@ -18,8 +18,10 @@ import {
 export const CAPTURE_TIMESLICE_MS = 5000;
 
 const activeAbortHandlers = new Set<() => void>();
+const activeStopHandlers = new Set<() => Promise<unknown>>();
 
 export function abortAllActiveCaptures(): void {
+  activeStopHandlers.clear();
   for (const abortFn of Array.from(activeAbortHandlers)) {
     try {
       abortFn();
@@ -28,6 +30,19 @@ export function abortAllActiveCaptures(): void {
     }
   }
   activeAbortHandlers.clear();
+}
+
+export async function stopAllActiveCapturesAndSave(): Promise<void> {
+  const handlers = Array.from(activeStopHandlers);
+  activeStopHandlers.clear();
+  for (const stopFn of handlers) {
+    try {
+      await stopFn();
+    } catch {
+      // Fall back to aborting any remaining tracks
+    }
+  }
+  abortAllActiveCaptures();
 }
 
 interface WakeLockSentinelLike {
@@ -219,6 +234,7 @@ export async function startMediaCapture(params: {
   const abort = () => {
     aborted = true;
     activeAbortHandlers.delete(abort);
+    activeStopHandlers.delete(stop);
     try {
       if (recorder.state !== 'inactive') {
         recorder.stop();
@@ -234,6 +250,7 @@ export async function startMediaCapture(params: {
 
   const stop = async (): Promise<CaptureInboxItem> => {
     activeAbortHandlers.delete(abort);
+    activeStopHandlers.delete(stop);
     await new Promise<void>((resolve) => {
       if (recorder.state === 'inactive') {
         resolve();
@@ -281,6 +298,7 @@ export async function startMediaCapture(params: {
   };
 
   recorder.start(CAPTURE_TIMESLICE_MS);
+  activeStopHandlers.add(stop);
 
   return {
     captureId,
