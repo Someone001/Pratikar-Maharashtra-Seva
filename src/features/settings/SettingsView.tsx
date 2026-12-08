@@ -5,13 +5,21 @@ import {
   getSettings,
   saveSettings,
   changeVaultPassphrase,
-  exportEncryptedBackup,
-  importEncryptedBackup,
+  updateAlternatePassphrase,
   loadDemoCase,
   removeDemoCase,
 } from '../../lib/storage';
+import {
+  BACKUP_MIN_PASSWORD_LENGTH,
+  exportVaultBackup,
+  getNeutralBackupFilename,
+  importVaultBackup,
+  type BackupChainReport,
+  type BackupProgress,
+} from '../../lib/backup';
 import type { PlaintextSettings, TextSize } from '../../types';
 import { evaluatePassphraseStrength } from '../../lib/passphrase';
+import { PwaInstallCard } from '../pwa/PwaInstallCard';
 import {
   Button,
   Card,
@@ -33,7 +41,7 @@ export interface SettingsViewProps {
 
 export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsChanged, onNavigateHome }) => {
   const { t, language, setLanguage } = useI18n();
-  const { wipe, activeKey } = useVault();
+  const { wipe, activeKey, activePrivateKey, activeSlotIndex } = useVault();
 
   const [settings, setSettings] = useState<PlaintextSettings>({
     language: 'en',
@@ -53,8 +61,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsChanged, o
   const [passphraseStatus, setPassphraseStatus] = useState<string | null>(null);
   const [isChangingPass, setIsChangingPass] = useState(false);
 
-  // Backup & Restore
+  // Alternate Passphrase state
+  const [isAltPassOpen, setIsAltPassOpen] = useState(false);
+  const [realPassForAlt, setRealPassForAlt] = useState('');
+  const [altPassphrase, setAltPassphrase] = useState('');
+  const [confirmAltPassphrase, setConfirmAltPassphrase] = useState('');
+  const [altPassStatus, setAltPassStatus] = useState<string | null>(null);
+  const [isUpdatingAltPass, setIsUpdatingAltPass] = useState(false);
+
+  // Backup & Restore (.dat)
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [exportBackupPass, setExportBackupPass] = useState('');
+  const [confirmExportBackupPass, setConfirmExportBackupPass] = useState('');
+  const [importBackupPass, setImportBackupPass] = useState('');
+  const [importMode, setImportMode] = useState<'merge' | 'replace'>('merge');
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [backupProgress, setBackupProgress] = useState<BackupProgress | null>(null);
+  const [backupChainReports, setBackupChainReports] = useState<BackupChainReport[]>([]);
   const [backupStatus, setBackupStatus] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
 
   // Demo Case state
@@ -140,43 +165,138 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsChanged, o
     }
   };
 
-  // Backup Export
-  const handleExportBackup = async () => {
-    if (!activeKey) return;
+  const handleUpdateAlternatePassphrase = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAltPassStatus(null);
+
+    if (altPassphrase.length < 8) {
+      setAltPassStatus(t('decoy.passphraseTooShort'));
+      return;
+    }
+    if (altPassphrase !== confirmAltPassphrase) {
+      setAltPassStatus(t('decoy.passphraseMismatch'));
+      return;
+    }
+    if (altPassphrase === realPassForAlt) {
+      setAltPassStatus(t('decoy.mustDiffer'));
+      return;
+    }
+
+    setIsUpdatingAltPass(true);
     try {
-      const backupJson = await exportEncryptedBackup(activeKey);
-      const blob = new Blob([backupJson], { type: 'application/json' });
+      await updateAlternatePassphrase(realPassForAlt, altPassphrase);
+      setAltPassStatus(t('decoy.updatedSuccess'));
+      setRealPassForAlt('');
+      setAltPassphrase('');
+      setConfirmAltPassphrase('');
+    } catch {
+      setAltPassStatus(t('decoy.realPassRequiredError'));
+    } finally {
+      setIsUpdatingAltPass(false);
+    }
+  };
+
+  const handleRemoveAlternatePassphrase = async () => {
+    setAltPassStatus(null);
+    if (!realPassForAlt) {
+      setAltPassStatus(t('decoy.realPassRequiredError'));
+      return;
+    }
+
+    setIsUpdatingAltPass(true);
+    try {
+      await updateAlternatePassphrase(realPassForAlt, null);
+      setAltPassStatus(t('decoy.removedSuccess'));
+      setRealPassForAlt('');
+      setAltPassphrase('');
+      setConfirmAltPassphrase('');
+    } catch {
+      setAltPassStatus(t('decoy.realPassRequiredError'));
+    } finally {
+      setIsUpdatingAltPass(false);
+    }
+  };
+
+  // Backup Export (.dat)
+  const handleExportBackup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeKey || !activePrivateKey || activeSlotIndex !== 0) return;
+    setBackupStatus(null);
+
+    if (exportBackupPass.length < BACKUP_MIN_PASSWORD_LENGTH) {
+      setBackupStatus(t('backup.passwordTooShort'));
+      return;
+    }
+    if (exportBackupPass !== confirmExportBackupPass) {
+      setBackupStatus(t('backup.passwordMismatch'));
+      return;
+    }
+
+    setIsExporting(true);
+    setBackupProgress({ phase: 'preparing', current: 0, total: 1 });
+    try {
+      const backupBytes = await exportVaultBackup({
+        key: activeKey,
+        privateKey: activePrivateKey,
+        slotIndex: activeSlotIndex,
+        backupPassword: exportBackupPass,
+        onProgress: setBackupProgress,
+      });
+
+      const blob = new Blob([backupBytes], { type: 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `pratikar-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = getNeutralBackupFilename();
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      setBackupStatus('Encrypted backup downloaded successfully.');
+
+      setBackupStatus(t('backup.exportSuccess'));
+      setExportBackupPass('');
+      setConfirmExportBackupPass('');
+      setIsExportModalOpen(false);
     } catch (err) {
-      console.error('Export failed:', err);
-      setBackupStatus('Export failed.');
+      setBackupStatus((err as Error).message || t('backup.exportFailed'));
+    } finally {
+      setIsExporting(false);
+      setBackupProgress(null);
     }
   };
 
-  // Backup Restore
-  const handleRestoreBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !activeKey) return;
+  // Backup Restore (.dat)
+  const handleRestoreBackup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!importFile || !activeKey || !activePrivateKey || activeSlotIndex !== 0) return;
 
     setIsRestoring(true);
     setBackupStatus(null);
+    setBackupChainReports([]);
+    setBackupProgress({ phase: 'decrypting', current: 0, total: 1 });
 
     try {
-      const text = await file.text();
-      const res = await importEncryptedBackup(activeKey, text);
-      setBackupStatus(`Successfully restored ${res.casesCount} case(s) and ${res.evidenceCount} evidence item(s).`);
+      const bytes = new Uint8Array(await importFile.arrayBuffer());
+      const res = await importVaultBackup({
+        bytes,
+        backupPassword: importBackupPass,
+        key: activeKey,
+        privateKey: activePrivateKey,
+        slotIndex: activeSlotIndex,
+        mode: importMode,
+        onProgress: setBackupProgress,
+      });
+      setBackupChainReports(res.chainReports);
+      setBackupStatus(
+        `${t('backup.importSuccess')} (${res.casesCount} cases, ${res.evidenceCount} evidence, ${res.captureCount} captures)`,
+      );
+      setImportBackupPass('');
+      setImportFile(null);
     } catch (err) {
-      setBackupStatus((err as Error).message || 'Failed to restore backup.');
+      setBackupStatus((err as Error).message || t('backup.importFailed'));
     } finally {
       setIsRestoring(false);
+      setBackupProgress(null);
     }
   };
 
@@ -336,32 +456,100 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsChanged, o
             <Button variant="secondary" onClick={() => setIsChangePassOpen(true)}>
               🔑 Change Passphrase
             </Button>
-            <Button variant="outline" onClick={handleExportBackup}>
-              ⬇️ Export Encrypted Backup (.json)
+            <Button variant="outline" onClick={() => setIsAltPassOpen(true)}>
+              {t('decoy.manageBtn')}
             </Button>
+            {activeSlotIndex === 0 && (
+              <Button variant="outline" onClick={() => setIsExportModalOpen(true)}>
+                {t('backup.exportBtn')}
+              </Button>
+            )}
           </div>
 
-          <div className="space-y-2 pt-2 border-t border-border/40">
-            <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Restore from Backup (.json):
-            </span>
-            <input
-              type="file"
-              accept=".json"
-              onChange={handleRestoreBackup}
-              disabled={isRestoring}
-              className="text-xs text-foreground file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-surface file:text-foreground hover:file:bg-surface/80 cursor-pointer"
-            />
-            {isRestoring && <p className="text-xs text-primary">Restoring records...</p>}
-          </div>
+          {activeSlotIndex === 0 && (
+            <form onSubmit={handleRestoreBackup} className="space-y-3 pt-3 border-t border-border/40">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {t('backup.importTitle')}
+              </span>
+              <input
+                type="file"
+                accept=".dat"
+                onChange={(e) => setImportFile(e.target.files?.[0] ?? null)}
+                disabled={isRestoring}
+                className="text-xs text-foreground file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-surface file:text-foreground hover:file:bg-surface/80 cursor-pointer"
+              />
+              <Field
+                label={t('backup.importPasswordLabel')}
+                type="password"
+                required
+                value={importBackupPass}
+                onChange={(e) => setImportBackupPass(e.target.value)}
+                placeholder={t('backup.passwordPlaceholder')}
+              />
+              <RadioGroup
+                name="importMode"
+                label={t('backup.importModeLabel')}
+                value={importMode}
+                onChange={(val) => setImportMode(val as 'merge' | 'replace')}
+                options={[
+                  { value: 'merge', label: t('backup.modeMerge') },
+                  { value: 'replace', label: t('backup.modeReplace') },
+                ]}
+              />
+              <Button
+                type="submit"
+                size="sm"
+                variant="outline"
+                disabled={!importFile || !importBackupPass}
+                isLoading={isRestoring}
+              >
+                {t('backup.importBtn')}
+              </Button>
+            </form>
+          )}
+
+          {backupProgress && (
+            <div className="space-y-1" role="status">
+              <p className="text-xs text-muted-foreground">
+                {backupProgress.phase}: {backupProgress.current} / {backupProgress.total}
+              </p>
+              <div className="h-2 w-full rounded-full bg-surface overflow-hidden">
+                <div
+                  className="h-full bg-primary transition-all"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round((backupProgress.current / Math.max(1, backupProgress.total)) * 100),
+                    )}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
 
           {backupStatus && (
             <p className="text-xs text-primary font-medium" role="status">
               {backupStatus}
             </p>
           )}
+
+          {backupChainReports.length > 0 && (
+            <div className="space-y-1 rounded-lg border border-border bg-surface/40 p-3 text-xs">
+              <p className="font-semibold text-foreground">{t('backup.chainReportTitle')}</p>
+              {backupChainReports.map((rep) => (
+                <p
+                  key={rep.caseId}
+                  className={rep.isValid ? 'text-success' : 'text-danger'}
+                >
+                  {rep.caseNickname}: {rep.summary}
+                </p>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
+
+      <PwaInstallCard />
 
       {/* Demo Mode (Section 20) */}
       <Card className="border-border">
@@ -556,6 +744,138 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsChanged, o
             • <strong>Tamper-Evident Ledger:</strong> SHA-256 hash chain with canonicalized JSON serialization for evidence integrity.
           </p>
         </div>
+      </Dialog>
+
+      {/* Modal: Alternate Password */}
+      <Dialog
+        isOpen={isAltPassOpen}
+        onClose={() => {
+          setIsAltPassOpen(false);
+          setAltPassStatus(null);
+        }}
+        title={t('decoy.manageTitle')}
+        description={t('decoy.manageDesc')}
+      >
+        <form onSubmit={handleUpdateAlternatePassphrase} className="space-y-4">
+          <Field
+            label={t('decoy.realPassLabel')}
+            type="password"
+            required
+            value={realPassForAlt}
+            onChange={(e) => setRealPassForAlt(e.target.value)}
+            placeholder={t('decoy.realPassPlaceholder')}
+          />
+          <Field
+            label={t('decoy.newLabel')}
+            type="password"
+            value={altPassphrase}
+            onChange={(e) => setAltPassphrase(e.target.value)}
+            placeholder={t('decoy.newPlaceholder')}
+          />
+          <Field
+            label={t('decoy.confirmLabel')}
+            type="password"
+            value={confirmAltPassphrase}
+            onChange={(e) => setConfirmAltPassphrase(e.target.value)}
+            placeholder={t('decoy.confirmPlaceholder')}
+          />
+
+          {altPassStatus && (
+            <p className="text-xs font-medium text-primary" role="status">
+              {altPassStatus}
+            </p>
+          )}
+
+          <div className="flex flex-wrap justify-between gap-2 pt-2">
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              isLoading={isUpdatingAltPass}
+              onClick={handleRemoveAlternatePassphrase}
+            >
+              {t('decoy.removeBtn')}
+            </Button>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setIsAltPassOpen(false);
+                  setAltPassStatus(null);
+                }}
+              >
+                {t('common.cancel')}
+              </Button>
+              <Button type="submit" isLoading={isUpdatingAltPass}>
+                {t('decoy.saveBtn')}
+              </Button>
+            </div>
+          </div>
+        </form>
+      </Dialog>
+
+      {/* Modal: Export Encrypted Backup */}
+      <Dialog
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        title={t('backup.exportTitle')}
+        description={t('backup.exportDesc')}
+      >
+        <form onSubmit={handleExportBackup} className="space-y-4">
+          <Banner variant="warning" title={t('backup.downloadsWarningTitle')}>
+            {t('backup.downloadsWarningBody')}
+          </Banner>
+
+          <p className="text-xs text-muted-foreground">{t('backup.memoryLimitNote')}</p>
+
+          <Field
+            label={t('backup.exportPasswordLabel')}
+            type="password"
+            required
+            value={exportBackupPass}
+            onChange={(e) => setExportBackupPass(e.target.value)}
+            placeholder={t('backup.passwordPlaceholder')}
+            hint={`${t('backup.strengthLabel')}: ${evaluatePassphraseStrength(exportBackupPass).level}`}
+          />
+
+          <Field
+            label={t('backup.confirmPasswordLabel')}
+            type="password"
+            required
+            value={confirmExportBackupPass}
+            onChange={(e) => setConfirmExportBackupPass(e.target.value)}
+            placeholder={t('backup.confirmPasswordPlaceholder')}
+          />
+
+          {backupProgress && (
+            <div className="space-y-1" role="status">
+              <p className="text-xs text-muted-foreground">
+                {backupProgress.phase}: {backupProgress.current} / {backupProgress.total}
+              </p>
+              <div className="h-2 w-full rounded-full bg-surface overflow-hidden">
+                <div
+                  className="h-full bg-primary transition-all"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round((backupProgress.current / Math.max(1, backupProgress.total)) * 100),
+                    )}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="ghost" onClick={() => setIsExportModalOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" isLoading={isExporting}>
+              {t('backup.exportBtn')}
+            </Button>
+          </div>
+        </form>
       </Dialog>
     </div>
   );
