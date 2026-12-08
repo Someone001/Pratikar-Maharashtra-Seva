@@ -68,7 +68,17 @@
     "autoLockNotice": "तुमची खाजगी जागा सुरक्षित ठेवण्यासाठी आपोआप लॉक झाली.",
     "corruptTitle": "खाजगी जागेला नवीन सुरुवातीची आवश्यकता आहे",
     "corruptBody": "या डिव्हाइसवर जतन केलेला लॉक डेटा वाचता आला नाही. तुम्ही सुरक्षितपणे नवीन सुरुवात करू शकता.",
-    "startFreshBtn": "नवीन सुरुवात करा"
+    "startFreshBtn": "नवीन सुरुवात करा",
+    "wipeDialogTitle": "काय पुसले जाईल",
+    "wipeDialogBody": "तुमच्याकडे बॅकअप नसेल तर हे परत आणता येणार नाही.",
+    "wipeItemSpace": "तुमची खाजगी जागा",
+    "wipeItemCases": "सर्व जतन प्रकरणे आणि पुरावा याद्या",
+    "wipeItemRecordings": "सर्व जतन रेकॉर्डिंग्ज",
+    "wipeItemSettings": "ॲप सेटिंग्ज",
+    "backUpFirstBtn": "आधी बॅकअप घ्या",
+    "holdToDeleteBtn": "पुसण्यासाठी 3 सेकंद दाबून धरा",
+    "holdProgress": "दाबून धरा ({seconds}s)...",
+    "holdCancelled": "पुसणे रद्द केले"
   },
   "cases": {
     "title": "केस व्यवस्थापन",
@@ -386,7 +396,15 @@
     "importBtn": "बॅकअप आयात करा",
     "importSuccess": "बॅकअप आयात आणि सत्यापित झाला",
     "importFailed": "बॅकअप आयात अयशस्वी.",
-    "chainReportTitle": "पुरावा वेळरेषा तपासणी"
+    "chainReportTitle": "पुरावा वेळरेषा तपासणी",
+    "lastBackupLabel": "शेवटचा बॅकअप: {when}",
+    "never": "कधीच नाही",
+    "today": "आज",
+    "daysAgo": "{count} दिवसांपूर्वी",
+    "backUpNowBtn": "आता बॅकअप घ्या",
+    "reminderTitle": "बॅकअप जतन करा",
+    "reminderBody": "सर्व काही फक्त या फोनवर जतन केले आहे. फोन हरवल्यास किंवा पुसल्यास बॅकअप तुमचा पुरावा वाचवतो.",
+    "dismissBtn": "बंद करा"
   },
   "pwa": {
     "cardTitle": "ॲप इंस्टॉलेशन आणि ऑफलाइन स्थिती",

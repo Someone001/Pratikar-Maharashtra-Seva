@@ -16,8 +16,13 @@ test.describe('Bug Regression Suite (Playwright)', () => {
     await page.getByRole('link', { name: /More/i }).click();
     await page.getByRole('button', { name: /Settings/i }).click();
     await page.getByRole('button', { name: /Emergency delete/i }).click();
-    await page.getByPlaceholder('DELETE').fill('DELETE');
-    await page.getByRole('button', { name: /Permanently Delete Everything/i }).click();
+    const holdBtn = page.getByRole('button', { name: 'Hold 3s to delete' });
+    const box = await holdBtn.boundingBox();
+    if (!box) throw new Error('Hold button missing');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(3200);
+    await page.mouse.up();
 
     // First-run language picker must appear
     await expect(page.getByText('Choose your language')).toBeVisible();

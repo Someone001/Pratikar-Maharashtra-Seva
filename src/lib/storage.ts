@@ -748,6 +748,36 @@ export async function saveSettings(settings: PlaintextSettings): Promise<void> {
   await db.put('settings', { id: 'user_settings', settings });
 }
 
+export interface ProtectedSettings {
+  lastBackupAt?: string;
+  lastBackupReminderAt?: string;
+}
+
+export async function getProtectedSettings(key: CryptoKey): Promise<ProtectedSettings> {
+  if (!key) return {};
+  try {
+    const db = await getDb();
+    const record = (await db.get('settings', 'protected_settings')) as
+      | StoredEncryptedRecord
+      | undefined;
+    if (!record?.encrypted) return {};
+    const json = await decryptData(record.encrypted, key);
+    return JSON.parse(json) as ProtectedSettings;
+  } catch {
+    return {};
+  }
+}
+
+export async function saveProtectedSettings(
+  data: ProtectedSettings,
+  key: CryptoKey,
+): Promise<void> {
+  if (!key) throw new VaultLockedError();
+  const db = await getDb();
+  const encrypted = await encryptData(JSON.stringify(data), key);
+  await db.put('settings', { id: 'protected_settings', encrypted });
+}
+
 /* ---------------- Cases Operations (Encrypted) ---------------- */
 
 export async function saveCase(caseRecord: CaseRecord, key: CryptoKey): Promise<void> {

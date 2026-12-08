@@ -68,7 +68,17 @@
     "autoLockNotice": "Locked automatically to keep your private space safe.",
     "corruptTitle": "Private space needs a fresh start",
     "corruptBody": "Saved lock data on this device could not be read cleanly. You can start fresh safely.",
-    "startFreshBtn": "Start fresh"
+    "startFreshBtn": "Start fresh",
+    "wipeDialogTitle": "What will be deleted",
+    "wipeDialogBody": "This cannot be undone unless you have a backup.",
+    "wipeItemSpace": "Your private space",
+    "wipeItemCases": "All saved cases and proof lists",
+    "wipeItemRecordings": "All saved recordings",
+    "wipeItemSettings": "App settings",
+    "backUpFirstBtn": "Back up first",
+    "holdToDeleteBtn": "Hold 3s to delete",
+    "holdProgress": "Keep holding ({seconds}s)...",
+    "holdCancelled": "Delete cancelled"
   },
   "cases": {
     "title": "Case Management",
@@ -386,7 +396,15 @@
     "importBtn": "Import backup",
     "importSuccess": "Backup imported and verified",
     "importFailed": "Failed to import backup.",
-    "chainReportTitle": "Proof Timeline Check"
+    "chainReportTitle": "Proof Timeline Check",
+    "lastBackupLabel": "Last backup: {when}",
+    "never": "never",
+    "today": "today",
+    "daysAgo": "{count} days ago",
+    "backUpNowBtn": "Back up now",
+    "reminderTitle": "Save a backup",
+    "reminderBody": "Everything is saved only on this phone. A backup protects your proof if the phone is lost or cleared.",
+    "dismissBtn": "Dismiss"
   },
   "pwa": {
     "cardTitle": "App Installation & Offline Status",

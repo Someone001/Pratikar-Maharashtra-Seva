@@ -1,7 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useI18n } from '../../lib/i18n';
 import { useVault } from '../vault/VaultContext';
-import { getCases } from '../../lib/storage';
+import {
+  getCaptureInboxCount,
+  getCases,
+  getProtectedSettings,
+  getReportsByCase,
+  saveProtectedSettings,
+} from '../../lib/storage';
+import { formatLastBackupLabel, shouldShowBackupReminder } from '../../lib/backupReminder';
 import type { CaseRecord } from '../../types';
 import { PrivateSpacePrompt } from '../vault/PrivateSpacePrompt';
 import { Button, Card, CardContent } from '../../components';
@@ -23,20 +30,57 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onNavigateCases,
 }) => {
   const { t } = useI18n();
-  const { activeKey, isInitialized } = useVault();
+  const { activeKey, isInitialized, isUnlocked, notesMode } = useVault();
 
   const [caseCount, setCaseCount] = useState(0);
   const [pendingRoute, setPendingRoute] = useState<'capture' | 'cases' | null>(null);
+  const [lastBackupAt, setLastBackupAt] = useState<string | undefined>(undefined);
+  const [showReminder, setShowReminder] = useState(false);
 
   const loadSummary = useCallback(async () => {
     if (!activeKey) return;
     try {
-      const allCases = await getCases(activeKey);
+      const [allCases, protectedSettings, inboxCount] = await Promise.all([
+        getCases(activeKey),
+        getProtectedSettings(activeKey),
+        getCaptureInboxCount(),
+      ]);
       setCaseCount(allCases.length);
+      setLastBackupAt(protectedSettings.lastBackupAt);
+
+      let hasReport = false;
+      for (const c of allCases) {
+        const reps = await getReportsByCase(c.id, activeKey);
+        if (reps.length > 0) {
+          hasReport = true;
+          break;
+        }
+      }
+
+      const shouldShow = shouldShowBackupReminder({
+        hasRecordingOrReport: inboxCount > 0 || hasReport,
+        lastBackupAt: protectedSettings.lastBackupAt,
+        lastReminderShownAt: protectedSettings.lastBackupReminderAt,
+      });
+      setShowReminder(shouldShow);
     } catch {
       // Non-fatal summary load error
     }
   }, [activeKey]);
+
+  const handleDismissReminder = async () => {
+    setShowReminder(false);
+    if (!activeKey) return;
+    try {
+      const current = await getProtectedSettings(activeKey);
+      await saveProtectedSettings(
+        { ...current, lastBackupReminderAt: new Date().toISOString() },
+        activeKey,
+      );
+    } catch {
+      // Ignore non-fatal save error
+    }
+  };
 
   useEffect(() => {
     void loadSummary();
@@ -140,6 +184,55 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </CardContent>
         </Card>
       </div>
+
+      {isUnlocked && !notesMode && (
+        <div className="space-y-3 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface px-4 py-3">
+            <p className="text-base text-muted-foreground">
+              {t('backup.lastBackupLabel', {
+                when: formatLastBackupLabel(lastBackupAt, {
+                  never: t('backup.never'),
+                  today: t('backup.today'),
+                  daysAgo: (days) => t('backup.daysAgo', { count: days }),
+                }),
+              })}
+            </p>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                window.location.hash = '#/settings?backup=1';
+              }}
+            >
+              <span>{t('backup.backUpNowBtn')}</span>
+            </Button>
+          </div>
+
+          {showReminder && (
+            <Card variant="accent" role="region" aria-label={t('backup.reminderTitle')}>
+              <CardContent className="space-y-3 p-0">
+                <p className="text-base font-semibold text-foreground">
+                  {t('backup.reminderTitle')}
+                </p>
+                <p className="text-base text-muted-foreground">{t('backup.reminderBody')}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      window.location.hash = '#/settings?backup=1';
+                    }}
+                  >
+                    <span>{t('backup.backUpNowBtn')}</span>
+                  </Button>
+                  <Button type="button" variant="ghost" onClick={handleDismissReminder}>
+                    <span>{t('backup.dismissBtn')}</span>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
 
       <PrivateSpacePrompt
         isOpen={pendingRoute !== null}
