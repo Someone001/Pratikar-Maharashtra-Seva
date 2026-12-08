@@ -84,21 +84,21 @@ export const UnlockView: React.FC = () => {
       <div className="flex justify-end">
         <PanicButton />
       </div>
-      <Card className="border-primary/20 shadow-xl">
+      <Card className="border-border">
         <form onSubmit={handleUnlock}>
-          <CardHeader className="text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/20 text-primary">
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <CardHeader className="text-left">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-primary-border bg-primary-tint text-primary">
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  strokeWidth="2"
+                  strokeWidth="1.75"
                   d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
                 />
               </svg>
             </div>
-            <CardTitle className="text-xl font-bold">{t('vault.unlockTitle')}</CardTitle>
-            <CardDescription className="text-sm pt-1">
+            <CardTitle className="text-xl font-semibold">{t('vault.unlockTitle')}</CardTitle>
+            <CardDescription className="text-base pt-1">
               {t('vault.unlockSubtitle')}
             </CardDescription>
           </CardHeader>

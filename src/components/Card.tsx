@@ -12,15 +12,15 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   const variantStyles = {
     default: 'bg-card text-card-foreground border-border',
-    muted: 'bg-surface/50 text-foreground border-border/60',
-    accent: 'bg-card text-card-foreground border-primary/50 shadow-sm',
-    warning: 'bg-warning-surface/30 text-card-foreground border-warning/40',
-    danger: 'bg-danger-surface/30 text-card-foreground border-danger/40',
+    muted: 'bg-surface text-foreground border-border',
+    accent: 'bg-primary-tint text-card-foreground border-primary-border',
+    warning: 'bg-warning-surface text-card-foreground border-warning-border',
+    danger: 'bg-danger-surface text-card-foreground border-danger-border',
   };
 
   return (
     <div
-      className={`rounded-xl border p-5 shadow-sm transition-shadow ${variantStyles[variant]} ${className}`}
+      className={`rounded-lg border p-5 ${variantStyles[variant]} ${className}`}
       {...props}
     >
       {children}

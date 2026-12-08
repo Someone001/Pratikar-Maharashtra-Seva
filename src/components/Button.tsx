@@ -26,15 +26,16 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref,
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98] select-none';
+      'inline-flex items-center justify-center font-semibold rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none select-none';
 
     const variantStyles = {
-      primary: 'bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm',
-      secondary: 'bg-secondary text-secondary-foreground hover:bg-surface border border-border',
+      primary: 'bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed',
+      secondary:
+        'bg-background text-primary border border-primary hover:bg-primary-tint',
       outline:
-        'border border-border bg-transparent text-foreground hover:bg-surface hover:text-foreground',
-      ghost: 'bg-transparent text-foreground hover:bg-surface',
-      danger: 'bg-danger text-danger-foreground hover:opacity-90 shadow-sm',
+        'border border-border bg-background text-foreground hover:bg-surface',
+      ghost: 'bg-transparent text-primary hover:bg-primary-tint',
+      danger: 'bg-danger text-danger-foreground hover:opacity-90',
     };
 
     const sizeStyles = {

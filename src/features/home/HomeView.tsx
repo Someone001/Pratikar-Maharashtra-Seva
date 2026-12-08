@@ -59,7 +59,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   return (
     <div className="mx-auto max-w-xl space-y-6 py-2">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           {t('home.title')}
         </h1>
         <p className="text-base text-muted-foreground">{t('home.reassure')}</p>
@@ -67,7 +67,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* Three large buttons only, one primary button, every button has icon + label, >=16px text */}
       <div className="space-y-3">
-        <Card className="border-primary/40 bg-primary/10">
+        <Card className="border-primary-border bg-primary-tint">
           <CardContent className="p-3">
             <Button
               type="button"
@@ -80,10 +80,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
               }}
             >
               <span className="flex items-center gap-3">
-                <span aria-hidden="true" className="text-xl">🛡️</span>
-                <span className="font-bold">{t('home.getHelpTitle')}</span>
+                <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 4v5c0 4.5-3 8.5-7 9.5-4-1-7-5-7-9.5V7l7-4z" />
+                </svg>
+                <span className="font-semibold">{t('home.getHelpTitle')}</span>
               </span>
-              <span aria-hidden="true" className="text-xl">→</span>
+              <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
             </Button>
           </CardContent>
         </Card>
@@ -92,17 +96,21 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <CardContent className="p-3">
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               size="lg"
               fullWidth
               className="min-h-[56px] justify-between px-4 text-left text-base"
               onClick={() => navigateWithPrivateSpace('capture')}
             >
               <span className="flex items-center gap-3">
-                <span aria-hidden="true" className="text-xl">🎙️</span>
-                <span className="font-semibold text-foreground">{t('home.quickCaptureTitle')}</span>
+                <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3zm5 11a5 5 0 01-10 0M12 19v4m-4 0h8" />
+                </svg>
+                <span className="font-semibold">{t('home.quickCaptureTitle')}</span>
               </span>
-              <span aria-hidden="true" className="text-xl">→</span>
+              <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
             </Button>
           </CardContent>
         </Card>
@@ -111,19 +119,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <CardContent className="p-3">
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               size="lg"
               fullWidth
               className="min-h-[56px] justify-between px-4 text-left text-base"
               onClick={() => navigateWithPrivateSpace('cases')}
             >
               <span className="flex items-center gap-3">
-                <span aria-hidden="true" className="text-xl">📁</span>
-                <span className="font-semibold text-foreground">
+                <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+                </svg>
+                <span className="font-semibold">
                   {t('home.myCasesTitle')} {isInitialized ? `(${caseCount})` : ''}
                 </span>
               </span>
-              <span aria-hidden="true" className="text-xl">→</span>
+              <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
             </Button>
           </CardContent>
         </Card>

@@ -19,7 +19,7 @@ export function applyDocumentBranding(notesMode: boolean): void {
 
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
-    themeMeta.setAttribute('content', notesMode ? '#FAF6EE' : '#0f172a');
+    themeMeta.setAttribute('content', notesMode ? '#FAF6EE' : '#1D4ED8');
   }
 
   const descMeta = document.querySelector('meta[name="description"]');
