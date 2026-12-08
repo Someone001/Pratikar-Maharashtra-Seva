@@ -432,7 +432,7 @@
   },
   "guided": {
     "progressLabel": "Guided help progress",
-    "stepOf": "Step {count} of {count}",
+    "stepOf": "Step {current} of {total}",
     "safetyTitle": "Are you safe right now?",
     "safetyBody": "Your safety comes first. Take a slow breath.",
     "safeYesBtn": "Yes, I am in a safe place",

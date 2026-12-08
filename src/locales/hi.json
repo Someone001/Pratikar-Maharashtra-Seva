@@ -432,7 +432,7 @@
   },
   "guided": {
     "progressLabel": "सहायता प्रगति",
-    "stepOf": "कदम {count} / {count}",
+    "stepOf": "चरण {current} / {total}",
     "safetyTitle": "क्या आप अभी सुरक्षित हैं?",
     "safetyBody": "आपकी सुरक्षा सबसे पहले है। गहरी सांस लें।",
     "safeYesBtn": "हाँ, मैं सुरक्षित स्थान पर हूँ",
