@@ -332,12 +332,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsChanged, o
     setIsWiping(true);
     try {
       await wipe();
+      setIsWipeOpen(false);
+      setWipeConfirmWord('');
+      window.location.hash = '#/';
     } catch (e) {
       console.error(e);
     } finally {
       setIsWiping(false);
-      setIsWipeOpen(false);
-      window.location.reload();
     }
   };
 

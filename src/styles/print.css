@@ -1,9 +1,24 @@
+@page {
+  size: A4 portrait;
+  margin: 16mm 14mm 18mm 14mm;
+  @bottom-right {
+    content: 'Page ' counter(page) ' of ' counter(pages);
+    font-size: 9pt;
+    color: #333333;
+  }
+}
+
 @media print {
+  html,
   body {
     background: #ffffff !important;
     color: #000000 !important;
+    font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif !important;
     font-size: 11pt !important;
-    line-height: 1.4 !important;
+    line-height: 1.45 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   /* Hide UI elements during print */
@@ -16,12 +31,70 @@
     display: none !important;
   }
 
-  /* Show only printable document */
+  /* Clean single-column A4 printable document */
   .printable-area {
     display: block !important;
     width: 100% !important;
+    max-width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .printable-area * {
+    color: #000000 !important;
+    background: transparent !important;
+    border-color: #cbd5e1 !important;
+    font-size: 11pt !important;
+  }
+
+  .printable-area h1 {
+    font-size: 16pt !important;
+  }
+
+  .printable-area h3 {
+    font-size: 12pt !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-block,
+  .print-entry,
+  tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-wrap,
+  .printable-area td,
+  .printable-area th,
+  .printable-area p,
+  .printable-area span,
+  .printable-area a {
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    white-space: normal !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  table {
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    width: 100% !important;
+  }
+
+  th,
+  td {
+    border: 1px solid #333333 !important;
+    padding: 6px 8px !important;
+    text-align: left !important;
+    vertical-align: top !important;
   }
 
   .print-page-break {
@@ -31,24 +104,5 @@
 
   a {
     text-decoration: underline !important;
-    color: #000000 !important;
-  }
-
-  /* Print URL citations */
-  a[href^='http']:after {
-    content: ' (' attr(href) ')';
-    font-size: 9pt;
-  }
-
-  table {
-    border-collapse: collapse !important;
-    width: 100% !important;
-  }
-
-  th,
-  td {
-    border: 1px solid #333333 !important;
-    padding: 6px 8px !important;
   }
 }
-

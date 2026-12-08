@@ -17,6 +17,19 @@ import {
 
 export const CAPTURE_TIMESLICE_MS = 5000;
 
+const activeAbortHandlers = new Set<() => void>();
+
+export function abortAllActiveCaptures(): void {
+  for (const abortFn of Array.from(activeAbortHandlers)) {
+    try {
+      abortFn();
+    } catch {
+      // Ignore abort errors during lock/wipe
+    }
+  }
+  activeAbortHandlers.clear();
+}
+
 interface WakeLockSentinelLike {
   release: () => Promise<void>;
 }
@@ -232,6 +245,7 @@ export async function startMediaCapture(params: {
 
   const abort = () => {
     aborted = true;
+    activeAbortHandlers.delete(abort);
     try {
       if (recorder.state !== 'inactive') {
         recorder.stop();
@@ -243,7 +257,10 @@ export async function startMediaCapture(params: {
     session.destroy();
   };
 
+  activeAbortHandlers.add(abort);
+
   const stop = async (): Promise<CaptureInboxItem> => {
+    activeAbortHandlers.delete(abort);
     await new Promise<void>((resolve) => {
       if (recorder.state === 'inactive') {
         resolve();

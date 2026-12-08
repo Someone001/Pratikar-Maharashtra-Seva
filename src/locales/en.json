@@ -65,7 +65,10 @@
     "wipeConfirmBody": "This will immediately erase the encrypted vault, all cases, all links, all evidence logs, and settings from this browser. This action cannot be undone.",
     "wipeConfirmAction": "Yes, Permanently Delete Everything",
     "cancel": "Cancel",
-    "autoLockNotice": "Vault auto-locks after 15 minutes of inactivity or when the tab is hidden."
+    "autoLockNotice": "Vault auto-locks after 15 minutes of inactivity or when the tab is hidden.",
+    "corruptTitle": "Private space needs a fresh start",
+    "corruptBody": "Saved lock data on this device could not be read cleanly. You can start fresh safely.",
+    "startFreshBtn": "Start fresh"
   },
   "cases": {
     "title": "Case Management",
@@ -207,7 +210,10 @@
     "verifyLedgerBtn": "Verify Entire Hash Chain",
     "ledgerValid": "Hash chain verified: all cryptographic links intact.",
     "ledgerTampered": "INTEGRITY WARNING: Hash chain mismatch detected at record #{seq}!",
-    "noEntries": "No evidence entries logged yet."
+    "noEntries": "No evidence entries logged yet.",
+    "chainPlainError": "A proof timeline entry could not be verified.",
+    "chainWhatToDo": "What to do: Export a backup in Settings and keep your original files safe.",
+    "showDetails": "Show details"
   },
   "helplines": {
     "title": "Official Channels & Legal SOP",
@@ -230,7 +236,8 @@
     "evidenceLog": "Evidence & Hash Chain Records",
     "reportsLog": "Platform Notices & Response Log",
     "verifiedChain": "SHA-256 Integrity Validated",
-    "disclaimer": "DISCLAIMER: This document was compiled locally using Pratikar. It represents an organized record created by the complainant. It is not an official government certificate."
+    "disclaimer": "DISCLAIMER: This document was compiled locally using Pratikar. It represents an organized record created by the complainant. It is not an official government certificate.",
+    "printInstructions": "Tap Print / Save as PDF, then choose Save as PDF as your printer."
   },
   "settings": {
     "title": "Preferences & Security",

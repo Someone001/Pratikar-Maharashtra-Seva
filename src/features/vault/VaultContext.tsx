@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import type { Vault } from '../../types';
 import { createVault, unlockVault } from '../../lib/crypto';
+import { abortAllActiveCaptures } from '../../lib/capture';
 import {
   getVaultMetadata,
   hasVault,
@@ -24,6 +25,8 @@ export interface VaultContextType {
   wipe: () => Promise<void>;
   isLoading: boolean;
   isStorageAvailable: boolean;
+  isCorruptVault: boolean;
+  startFresh: () => Promise<void>;
 }
 
 const VaultContext = createContext<VaultContextType | null>(null);
@@ -37,11 +40,13 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [activeSlotIndex, setActiveSlotIndex] = useState<0 | 1 | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isStorageAvailable, setIsStorageAvailable] = useState<boolean>(true);
+  const [isCorruptVault, setIsCorruptVault] = useState<boolean>(false);
 
   const idleTimerRef = useRef<number | null>(null);
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
 
   const lock = useCallback((broadcast = true) => {
+    abortAllActiveCaptures();
     setActiveKey(null);
     setActivePrivateKey(null);
     setActiveSlotIndex(null);
@@ -101,6 +106,12 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         bc.onmessage = (event) => {
           if (event.data?.type === 'LOCK') {
             lock(false);
+          } else if (event.data?.type === 'WIPE') {
+            abortAllActiveCaptures();
+            setActiveKey(null);
+            setActivePrivateKey(null);
+            setActiveSlotIndex(null);
+            setIsInitialized(false);
           }
         };
         broadcastChannelRef.current = bc;
@@ -145,9 +156,15 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       .then((exists) => {
         setIsInitialized(exists);
         setIsStorageAvailable(true);
+        setIsCorruptVault(false);
       })
-      .catch(() => {
-        setIsStorageAvailable(false);
+      .catch((err) => {
+        if (err instanceof Error && err.message === 'CORRUPT_VAULT_HEADER') {
+          setIsCorruptVault(true);
+          setIsStorageAvailable(true);
+        } else {
+          setIsStorageAvailable(false);
+        }
         setIsInitialized(false);
       })
       .finally(() => {
@@ -233,12 +250,28 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const wipe = async (): Promise<void> => {
-    await logAuditEvent('wipe');
+    abortAllActiveCaptures();
+    if (idleTimerRef.current) {
+      window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+    if (broadcastChannelRef.current) {
+      try {
+        broadcastChannelRef.current.postMessage({ type: 'WIPE' });
+      } catch {
+        // Ignore broadcast error
+      }
+    }
     await wipeAllData();
     setActiveKey(null);
     setActivePrivateKey(null);
     setActiveSlotIndex(null);
     setIsInitialized(false);
+    setIsCorruptVault(false);
+  };
+
+  const startFresh = async (): Promise<void> => {
+    await wipe();
   };
 
   const isUnlocked = activeKey !== null;
@@ -258,6 +291,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         wipe,
         isLoading,
         isStorageAvailable,
+        isCorruptVault,
+        startFresh,
       }}
     >
       {children}

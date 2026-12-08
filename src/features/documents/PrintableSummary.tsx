@@ -49,7 +49,14 @@ export const PrintableSummary: React.FC<PrintableSummaryProps> = ({ activeCase }
     );
   }
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      try {
+        await document.fonts.ready;
+      } catch {
+        // Proceed with print if font readiness check fails
+      }
+    }
     window.print();
   };
 
@@ -145,31 +152,32 @@ export const PrintableSummary: React.FC<PrintableSummaryProps> = ({ activeCase }
         </Banner>
       )}
 
+      <Banner variant="info" className="no-print" title={t('documents.printBtn')}>
+        {t('documents.printInstructions')}
+      </Banner>
+
       {/* PRINTABLE DOCUMENT AREA */}
-      <div className="printable-area rounded-xl border border-border bg-card p-6 sm:p-10 text-card-foreground shadow-md space-y-8">
+      <div className="printable-area rounded-xl border border-border bg-card p-6 sm:p-10 text-card-foreground shadow-md space-y-6">
         {/* Document Header */}
-        <div className="border-b-2 border-primary/60 pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="print-block border-b-2 border-primary/60 pb-5 flex flex-col gap-3">
           <div>
             <div className="flex items-center gap-2 text-primary font-bold text-sm tracking-wider uppercase">
               <span>PRATIKAR (प्रतिकार)</span>
               <span>•</span>
-              <span>EVIDENCE RECORD</span>
+              <span>{activeCase.nickname}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground mt-1">
-              NCII Redress &amp; Evidence Summary
+            <h1 className="text-2xl font-extrabold text-foreground mt-1">
+              Case &amp; Evidence Summary
             </h1>
             <p className="text-xs text-muted-foreground mt-1 font-mono">
-              Statutory Reference: IT Rules, 2021 (Rule 3(2)(b)) &amp; MeitY SOP (11 Nov 2025)
+              Rule 3(2)(b), IT Rules 2021 • Generated:{' '}
+              {new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST
             </p>
           </div>
-
-          <div className="text-right font-mono text-xs text-muted-foreground">
-            <div>Generated: {new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</div>
-            <div className="mt-1">
-              <Badge variant={isChainValid ? 'verified' : 'danger'} size="sm">
-                {isChainValid ? 'SHA-256 Chain Intact' : 'Chain Integrity Warning'}
-              </Badge>
-            </div>
+          <div>
+            <Badge variant={isChainValid ? 'verified' : 'danger'} size="sm">
+              {isChainValid ? 'Proof Timeline Intact' : 'Proof Timeline Warning'}
+            </Badge>
           </div>
         </div>
 
@@ -241,40 +249,32 @@ export const PrintableSummary: React.FC<PrintableSummaryProps> = ({ activeCase }
           {reports.length === 0 ? (
             <p className="text-xs text-muted-foreground italic">No formal platform notices logged for this case.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-border bg-surface/50">
-                    <th className="p-2 font-semibold">Platform</th>
-                    <th className="p-2 font-semibold">Channel</th>
-                    <th className="p-2 font-semibold">Notice Submitted (IST)</th>
-                    <th className="p-2 font-semibold">24h Deadline (IST)</th>
-                    <th className="p-2 font-semibold">Reference ID</th>
-                    <th className="p-2 font-semibold">Outcome</th>
+            <table className="w-full table-fixed text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-border bg-surface/50">
+                  <th className="p-2 font-semibold w-1/4">Platform / Channel</th>
+                  <th className="p-2 font-semibold w-1/3">Submitted / 24h Due (IST)</th>
+                  <th className="p-2 font-semibold w-1/4">Reference ID</th>
+                  <th className="p-2 font-semibold w-1/6">Outcome</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reports.map((r) => (
+                  <tr key={r.id} className="border-b border-border/40">
+                    <td className="p-2 font-bold capitalize print-wrap">
+                      {r.platform} ({r.channel})
+                    </td>
+                    <td className="p-2 font-mono print-wrap">
+                      {new Date(r.submittedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+                      {' → '}
+                      {new Date(r.dueAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+                    </td>
+                    <td className="p-2 font-mono print-wrap">{r.referenceNumber || 'N/A'}</td>
+                    <td className="p-2 print-wrap">{r.outcome.toUpperCase()}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {reports.map((r) => (
-                    <tr key={r.id} className="border-b border-border/40">
-                      <td className="p-2 font-bold capitalize">{r.platform}</td>
-                      <td className="p-2">{r.channel}</td>
-                      <td className="p-2 font-mono">
-                        {new Date(r.submittedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
-                      </td>
-                      <td className="p-2 font-mono">
-                        {new Date(r.dueAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
-                      </td>
-                      <td className="p-2 font-mono">{r.referenceNumber || 'N/A'}</td>
-                      <td className="p-2">
-                        <Badge variant={r.outcome === 'removed' ? 'verified' : 'neutral'} size="sm">
-                          {r.outcome.toUpperCase()}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           )}
         </div>
 
@@ -289,24 +289,24 @@ export const PrintableSummary: React.FC<PrintableSummaryProps> = ({ activeCase }
           ) : (
             <div className="space-y-2">
               {evidence.map((ev) => (
-                <div key={ev.id} className="rounded-lg border border-border p-3 text-xs space-y-1.5 font-mono">
-                  <div className="flex items-center justify-between border-b border-border/40 pb-1">
+                <div key={ev.id} className="print-entry rounded-lg border border-border p-3 text-xs space-y-1.5 font-mono">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/40 pb-1">
                     <span className="font-bold text-primary">#{ev.seq} • {ev.type.toUpperCase()}</span>
                     <span className="text-[11px] text-muted-foreground">
                       {new Date(ev.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} (IST)
                     </span>
                   </div>
-                  <div className="font-sans text-xs text-foreground/90">
+                  <div className="font-sans text-xs text-foreground/90 space-y-1">
                     {Object.entries(ev.fields).map(([k, v]) => (
-                      <div key={k} className="flex gap-1">
-                        <span className="font-semibold text-muted-foreground capitalize">{k}:</span>
-                        <span className="break-all">{String(v)}</span>
+                      <div key={k} className="print-wrap">
+                        <span className="font-semibold text-muted-foreground capitalize">{k}: </span>
+                        <span className="print-wrap">{String(v)}</span>
                       </div>
                     ))}
                   </div>
-                  <div className="pt-1 text-[10px] text-muted-foreground flex flex-col sm:flex-row gap-2">
-                    <span className="truncate">prev: {ev.prevHash}</span>
-                    <span className="truncate text-emerald-400">hash: {ev.hash}</span>
+                  <div className="pt-1 text-[10px] text-muted-foreground space-y-0.5 print-wrap">
+                    <div className="print-wrap">prev: {ev.prevHash}</div>
+                    <div className="print-wrap text-emerald-400">hash: {ev.hash}</div>
                   </div>
                 </div>
               ))}
