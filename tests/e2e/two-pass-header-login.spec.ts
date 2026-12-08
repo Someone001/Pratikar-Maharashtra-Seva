@@ -38,7 +38,7 @@ test.describe('Neutral Login, Two Passwords, 3-Button Header & Phone Lock', () =
     expect(storageCheck.ck).toBe('');
 
     // 3. Lock works from every main screen
-    for (const tab of [/Get help/i, /My cases/i, /More/i]) {
+    for (const tab of [/Removal request/i, /Proof list/i, /Helplines/i, /More/i]) {
       await page.getByRole('link', { name: tab }).click();
       await header.getByRole('button', { name: /Lock/i }).click();
       await expect(page.getByText('Locked notes')).toBeVisible();
