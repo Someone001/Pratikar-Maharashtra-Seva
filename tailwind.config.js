@@ -8,6 +8,19 @@ export default {
         background: 'var(--color-bg)',
         foreground: 'var(--color-fg)',
         strong: 'var(--color-strong)',
+        navy: {
+          DEFAULT: 'var(--color-navy)',
+          deep: 'var(--color-navy-deep)',
+          foreground: 'var(--color-navy-fg)',
+        },
+        'hero-cta': {
+          DEFAULT: 'var(--color-hero-cta)',
+          hover: 'var(--color-hero-cta-hover)',
+        },
+        'quick-exit': {
+          DEFAULT: 'var(--color-quick-exit)',
+          hover: 'var(--color-quick-exit-hover)',
+        },
         surface: 'var(--color-surface)',
         muted: 'var(--color-muted)',
         'muted-foreground': 'var(--color-muted-fg)',
@@ -56,9 +69,13 @@ export default {
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       borderRadius: {
+        card: 'var(--radius-card)',
         lg: 'var(--radius)',
         md: 'var(--radius)',
-        sm: '6px',
+        sm: '8px',
+      },
+      boxShadow: {
+        card: 'var(--shadow-card)',
       },
     },
   },

@@ -12,11 +12,20 @@
   }
 
   body {
-    @apply bg-background text-foreground transition-colors duration-150;
+    @apply bg-background text-foreground font-normal transition-colors duration-150;
     font-size: 1rem;
-    line-height: 1.5;
+    line-height: 1.55;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-strong);
+    font-weight: 700;
+    line-height: 1.35;
   }
 
   input:not([type='checkbox']):not([type='radio']),
