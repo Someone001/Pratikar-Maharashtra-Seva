@@ -68,7 +68,17 @@
     "autoLockNotice": "आपकी निजी जगह सुरक्षित रखने के लिए अपने-आप लॉक हो गई।",
     "corruptTitle": "निजी स्थान को नई शुरुआत की आवश्यकता है",
     "corruptBody": "इस डिवाइस पर सहेजा गया लॉक डेटा पढ़ा नहीं जा सका। आप सुरक्षित रूप से नई शुरुआत कर सकते हैं।",
-    "startFreshBtn": "नई शुरुआत करें"
+    "startFreshBtn": "नई शुरुआत करें",
+    "wipeDialogTitle": "क्या मिटाया जाएगा",
+    "wipeDialogBody": "जब तक आपके पास बैकअप न हो, इसे वापस नहीं लाया जा सकता।",
+    "wipeItemSpace": "आपकी निजी जगह",
+    "wipeItemCases": "सभी सहेजे मामले और सबूत सूची",
+    "wipeItemRecordings": "सभी सहेजी रिकॉर्डिंग",
+    "wipeItemSettings": "ऐप सेटिंग्स",
+    "backUpFirstBtn": "पहले बैकअप लें",
+    "holdToDeleteBtn": "मिटाने के लिए 3 सेकंड दबाएं",
+    "holdProgress": "दबाए रखें ({seconds}s)...",
+    "holdCancelled": "मिटाना रद्द हुआ"
   },
   "cases": {
     "title": "केस प्रबंधन",
@@ -386,7 +396,15 @@
     "importBtn": "बैकअप आयात करें",
     "importSuccess": "बैकअप आयात और सत्यापित हो गया",
     "importFailed": "बैकअप आयात विफल रहा।",
-    "chainReportTitle": "सबूत समयरेखा जांच"
+    "chainReportTitle": "सबूत समयरेखा जांच",
+    "lastBackupLabel": "पिछला बैकअप: {when}",
+    "never": "कभी नहीं",
+    "today": "आज",
+    "daysAgo": "{count} दिन पहले",
+    "backUpNowBtn": "अभी बैकअप लें",
+    "reminderTitle": "बैकअप सहेजें",
+    "reminderBody": "सब कुछ सिर्फ इस फोन पर सहेजा है। फोन खोने या साफ होने पर बैकअप आपके सबूत बचाता है।",
+    "dismissBtn": "बंद करें"
   },
   "pwa": {
     "cardTitle": "ऐप इंस्टॉलेशन और ऑफ़लाइन स्थिति",

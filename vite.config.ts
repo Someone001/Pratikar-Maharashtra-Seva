@@ -73,8 +73,8 @@ export default defineConfig({
         description:
           'Privacy-first offline companion for India 24-hour intimate-image takedown rule and tamper-evident evidence logging',
         lang: 'en',
-        theme_color: '#0f172a',
-        background_color: '#0f172a',
+        theme_color: '#1D4ED8',
+        background_color: '#FFFFFF',
         display: 'standalone',
         orientation: 'portrait',
         scope: basePath,

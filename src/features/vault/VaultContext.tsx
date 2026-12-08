@@ -72,12 +72,43 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
 
   const lock = useCallback((broadcast = true) => {
-    abortAllActiveCaptures();
+    try {
+      if (idleTimerRef.current) {
+        window.clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = null;
+      }
+    } catch {
+      // Ignore timer cleanup errors
+    }
+
+    try {
+      abortAllActiveCaptures();
+    } catch {
+      // Ignore capture cleanup errors
+    }
+
     setActiveKey(null);
     setActivePrivateKey(null);
     setActiveSlotIndex(null);
     setIsNotesUnlocked(false);
-    logAuditEvent('lock');
+
+    try {
+      void logAuditEvent('lock').catch(() => {});
+    } catch {
+      // Ignore audit log errors
+    }
+
+    try {
+      if (typeof window !== 'undefined') {
+        const targetHash = isNotesModeActive() ? '#/notes' : '#/';
+        if (window.location.hash !== targetHash) {
+          window.location.hash = targetHash;
+        }
+      }
+    } catch {
+      // Ignore navigation errors
+    }
+
     if (broadcast && broadcastChannelRef.current) {
       try {
         broadcastChannelRef.current.postMessage({ type: 'LOCK' });
@@ -90,7 +121,6 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const triggerQuickExit = useCallback(async () => {
     lock(true);
     if (isNotesModeActive()) {
-      window.location.hash = '#/notes';
       return;
     }
     let destination = 'https://www.google.com';
@@ -218,10 +248,14 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         lock(true);
       }
     };
+    const handlePageHide = () => {
+      lock(true);
+    };
 
     window.addEventListener('mousemove', handleUserActivity);
     window.addEventListener('keydown', handleUserActivity);
     window.addEventListener('touchstart', handleUserActivity);
+    window.addEventListener('pagehide', handlePageHide);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
@@ -229,6 +263,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       window.removeEventListener('mousemove', handleUserActivity);
       window.removeEventListener('keydown', handleUserActivity);
       window.removeEventListener('touchstart', handleUserActivity);
+      window.removeEventListener('pagehide', handlePageHide);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [activeKey, isNotesUnlocked, resetIdleTimer, lock]);

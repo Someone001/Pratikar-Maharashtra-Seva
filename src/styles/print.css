@@ -53,10 +53,15 @@
 
   .printable-area h1 {
     font-size: 16pt !important;
+    color: #1d4ed8 !important;
+    border-bottom: 1px solid #1d4ed8 !important;
+    padding-bottom: 4px !important;
   }
 
+  .printable-area h2,
   .printable-area h3 {
     font-size: 12pt !important;
+    color: #1d4ed8 !important;
     break-after: avoid;
     page-break-after: avoid;
   }

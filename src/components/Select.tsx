@@ -40,7 +40,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             disabled={disabled}
             aria-invalid={!!error}
             aria-describedby={describedBy}
-            className={`w-full appearance-none rounded-lg border bg-surface/40 px-3.5 py-2.5 pr-10 text-base text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`w-full appearance-none rounded-lg border bg-background px-3.5 py-2.5 pr-10 text-base text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:border-primary disabled:opacity-50 disabled:cursor-not-allowed ${
               error ? 'border-danger focus-visible:ring-danger' : 'border-border'
             } ${className}`}
             {...props}

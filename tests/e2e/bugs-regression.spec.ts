@@ -16,8 +16,13 @@ test.describe('Bug Regression Suite (Playwright)', () => {
     await page.getByRole('link', { name: /More/i }).click();
     await page.getByRole('button', { name: /Settings/i }).click();
     await page.getByRole('button', { name: /Emergency delete/i }).click();
-    await page.getByPlaceholder('DELETE').fill('DELETE');
-    await page.getByRole('button', { name: /Permanently Delete Everything/i }).click();
+    const holdBtn = page.getByRole('button', { name: 'Hold 3s to delete' });
+    const box = await holdBtn.boundingBox();
+    if (!box) throw new Error('Hold button missing');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(3200);
+    await page.mouse.up();
 
     // First-run language picker must appear
     await expect(page.getByText('Choose your language')).toBeVisible();
@@ -36,7 +41,7 @@ test.describe('Bug Regression Suite (Playwright)', () => {
 
     await page.getByLabel(/passphrase/i).fill('445566');
     await page.getByRole('button', { name: /unlock/i }).click();
-    await expect(page.getByText(/Case Management/i)).toBeVisible();
+    await expect(page.getByText(/You are safe here/i)).toBeVisible();
   });
 
   test('Bug 2: Case summary wraps long URLs, hashes, and Devanagari text with zero horizontal overflow', async ({
@@ -55,6 +60,7 @@ test.describe('Bug Regression Suite (Playwright)', () => {
     await page.getByLabel('Reporting Mode').selectOption('self');
     await page.getByLabel('Being threatened with sharing / sextortion / blackmail').check();
     await page.getByRole('button', { name: 'Save Case' }).click();
+    await expect(page.getByText(/A4 Print Case/i).first()).toBeVisible();
 
     // Add evidence with long URL and Marathi/Hindi text
     await page.evaluate(() => {

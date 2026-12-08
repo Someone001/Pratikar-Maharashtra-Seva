@@ -59,11 +59,11 @@ export const Countdown: React.FC<CountdownProps> = ({
     <div
       role="timer"
       aria-live="polite"
-      className={`rounded-xl border p-4 transition-all ${
+      className={`rounded-lg border p-4 transition-colors ${
         isExpired
-          ? 'border-warning/50 bg-warning-surface/30 text-foreground'
+          ? 'border-warning-border bg-warning-surface text-foreground'
           : isCritical
-            ? 'border-amber-500/50 bg-amber-950/20 text-foreground'
+            ? 'border-warning-border bg-warning-surface text-foreground'
             : 'border-border bg-card text-card-foreground'
       } ${className}`}
     >
@@ -72,11 +72,7 @@ export const Countdown: React.FC<CountdownProps> = ({
           <div className="flex items-center gap-2">
             <span
               className={`h-2.5 w-2.5 rounded-full ${
-                isExpired
-                  ? 'bg-warning animate-pulse'
-                  : isCritical
-                    ? 'bg-amber-400 animate-ping'
-                    : 'bg-primary'
+                isExpired || isCritical ? 'bg-warning' : 'bg-primary'
               }`}
               aria-hidden="true"
             />
@@ -96,7 +92,7 @@ export const Countdown: React.FC<CountdownProps> = ({
         </div>
 
         {isExpired && (
-          <div className="rounded-lg bg-warning/20 border border-warning/40 px-3 py-1.5 text-xs font-medium text-warning-fg self-start sm:self-center">
+          <div className="rounded-lg bg-warning-surface border border-warning-border px-3 py-1.5 text-xs font-semibold text-warning self-start sm:self-center">
             Platform Missed 24h Deadline: Escalate to GAC / 1930
           </div>
         )}
@@ -112,11 +108,7 @@ export const Countdown: React.FC<CountdownProps> = ({
         >
           <div
             className={`h-full transition-all duration-1000 ${
-              isExpired
-                ? 'bg-warning'
-                : isCritical
-                  ? 'bg-amber-400'
-                  : 'bg-primary'
+              isExpired || isCritical ? 'bg-warning' : 'bg-primary'
             }`}
             style={{ width: `${percentElapsed}%` }}
           />

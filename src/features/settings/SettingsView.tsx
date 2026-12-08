@@ -1,9 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useI18n } from '../../lib/i18n';
 import { useVault } from '../vault/VaultContext';
 import {
   getSettings,
   saveSettings,
+  getProtectedSettings,
+  saveProtectedSettings,
   changeVaultPassphrase,
   updateAlternatePassphrase,
   loadDemoCase,
@@ -32,6 +35,7 @@ import {
   Select,
   Dialog,
   Banner,
+  HoldToDeleteButton,
 } from '../../components';
 
 export interface SettingsViewProps {
@@ -44,8 +48,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onNavigateHome,
 }) => {
   const { t, language, setLanguage } = useI18n();
-  const { wipe, activeKey, activePrivateKey, activeSlotIndex, isInitialized, setNotesMode } =
+  const { wipe, activeKey, activePrivateKey, activeSlotIndex, isInitialized, notesMode, setNotesMode } =
     useVault();
+  const location = useLocation();
 
   const [settings, setSettings] = useState<PlaintextSettings>({
     language: 'en',
@@ -62,8 +67,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [isBackupOpen, setIsBackupOpen] = useState(false);
   const [isWipeOpen, setIsWipeOpen] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [wipeConfirmWord, setWipeConfirmWord] = useState('');
   const [isWiping, setIsWiping] = useState(false);
+  const cancelWipeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (isWipeOpen) {
+      window.setTimeout(() => {
+        cancelWipeBtnRef.current?.focus();
+      }, 0);
+    }
+  }, [isWipeOpen]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('backup') === '1') {
+      setIsBackupOpen(true);
+    }
+  }, [location.search]);
 
   // Backup state
   const [exportBackupPass, setExportBackupPass] = useState('');
@@ -155,6 +175,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+
+      const currentProt = await getProtectedSettings(activeKey);
+      await saveProtectedSettings(
+        { ...currentProt, lastBackupAt: new Date().toISOString() },
+        activeKey,
+      );
 
       setBackupStatus(t('backup.exportSuccess'));
       setExportBackupPass('');
@@ -282,13 +308,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   const handleConfirmWipe = async () => {
-    if (wipeConfirmWord.trim().toUpperCase() !== 'DELETE') return;
     setIsWiping(true);
     try {
       await wipe();
       setIsWipeOpen(false);
-      setWipeConfirmWord('');
-      window.location.hash = '#/';
+      window.location.hash = notesMode ? '#/notes' : '#/';
     } finally {
       setIsWiping(false);
     }
@@ -366,83 +390,82 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </summary>
         {showAdvanced && (
           <div className="mt-4 space-y-4">
-          <RadioGroup
-            name="textSize"
-            label={t('settings.textSize')}
-            value={settings.textSize}
-            onChange={(val) => void updateSetting('textSize', val as TextSize)}
-            options={[
-              { value: 'normal', label: '100%' },
-              { value: 'large', label: '120%' },
-              { value: 'xlarge', label: '140%' },
-            ]}
-          />
+            <RadioGroup
+              name="textSize"
+              label={t('settings.textSize')}
+              value={settings.textSize}
+              onChange={(val) => void updateSetting('textSize', val as TextSize)}
+              options={[
+                { value: 'normal', label: '100%' },
+                { value: 'large', label: '120%' },
+                { value: 'xlarge', label: '140%' },
+              ]}
+            />
 
-          <Checkbox
-            label={t('settings.highContrast')}
-            checked={settings.highContrast}
-            onChange={(e) => void updateSetting('highContrast', e.target.checked)}
-          />
-          <Checkbox
-            label={t('settings.reducedMotion')}
-            checked={settings.reducedMotion}
-            onChange={(e) => void updateSetting('reducedMotion', e.target.checked)}
-          />
-          <Checkbox
-            label={t('settings.camouflage')}
-            checked={settings.camouflageMode}
-            onChange={(e) => {
-              const checked = e.target.checked;
-              setNotesMode(checked);
-              void updateSetting('camouflageMode', checked);
-            }}
-          />
+            <Checkbox
+              label={t('settings.highContrast')}
+              checked={settings.highContrast}
+              onChange={(e) => void updateSetting('highContrast', e.target.checked)}
+            />
+            <Checkbox
+              label={t('settings.reducedMotion')}
+              checked={settings.reducedMotion}
+              onChange={(e) => void updateSetting('reducedMotion', e.target.checked)}
+            />
+            <Checkbox
+              label={t('settings.camouflage')}
+              checked={settings.camouflageMode}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setNotesMode(checked);
+                void updateSetting('camouflageMode', checked);
+              }}
+            />
 
-          <Field
-            label="Quick Exit URL"
-            value={settings.quickExitUrl || 'https://www.google.com'}
-            onChange={(e) => void updateSetting('quickExitUrl', e.target.value)}
-            placeholder="https://www.google.com"
-          />
+            <Field
+              label="Quick Exit URL"
+              value={settings.quickExitUrl || 'https://www.google.com'}
+              onChange={(e) => void updateSetting('quickExitUrl', e.target.value)}
+              placeholder="https://www.google.com"
+            />
 
-          {isInitialized && activeSlotIndex === 0 && (
-            <div className="flex flex-wrap gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => setIsChangePassOpen(true)}>
-                <span aria-hidden="true">🔑</span>
-                <span>{t('settings.changePassBtn')}</span>
-              </Button>
-            </div>
-          )}
+            {isInitialized && activeSlotIndex === 0 && (
+              <div className="flex flex-wrap gap-2 pt-2">
+                <Button type="button" variant="outline" onClick={() => setIsChangePassOpen(true)}>
+                  <span aria-hidden="true">🔑</span>
+                  <span>{t('settings.changePassBtn')}</span>
+                </Button>
+              </div>
+            )}
 
-          {activeKey && (
-            <div className="flex flex-wrap gap-2 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={async () => {
-                  await loadDemoCase(activeKey);
-                  setDemoStatus('Sample case loaded.');
-                  onNavigateHome?.();
-                }}
-              >
-                <span aria-hidden="true">✨</span>
-                <span>{t('sample.loadBtn')}</span>
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={async () => {
-                  await removeDemoCase(activeKey);
-                  setDemoStatus('Sample case removed.');
-                }}
-              >
-                <span>Remove sample data</span>
-              </Button>
-              {demoStatus && <p className="text-base text-primary w-full">{demoStatus}</p>}
-            </div>
-          )}
+            {activeKey && (
+              <div className="flex flex-wrap gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={async () => {
+                    await loadDemoCase(activeKey);
+                    setDemoStatus('Fake sample data loaded for demo.');
+                    onNavigateHome?.();
+                  }}
+                >
+                  <span>Try with sample data</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={async () => {
+                    await removeDemoCase(activeKey);
+                    setDemoStatus('Sample data erased.');
+                  }}
+                >
+                  <span>Erase sample data</span>
+                </Button>
+                {demoStatus && <p className="text-base text-primary w-full">{demoStatus}</p>}
+              </div>
+            )}
 
-          <PwaInstallCard />
+            <PwaInstallCard />
           </div>
         )}
       </details>
@@ -546,38 +569,55 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       </Dialog>
 
-      {/* Modal: Emergency Delete */}
+      {/* Modal: Safer Emergency Delete */}
       <Dialog
         isOpen={isWipeOpen}
         onClose={() => {
           setIsWipeOpen(false);
-          setWipeConfirmWord('');
         }}
         title={t('settings.emergencyDeleteBtn')}
       >
         <div className="space-y-4">
-          <Banner variant="danger" title="This deletes everything on this phone">
-            All saved cases, proof, and settings on this device will be permanently removed.
+          <Banner variant="warning" title={t('vault.wipeDialogTitle')}>
+            {t('vault.wipeDialogBody')}
           </Banner>
-          <Field
-            label='Type "DELETE" to confirm'
-            value={wipeConfirmWord}
-            onChange={(e) => setWipeConfirmWord(e.target.value)}
-            placeholder="DELETE"
-          />
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setIsWipeOpen(false)}>
-              {t('common.cancel')}
-            </Button>
+
+          <ul className="list-disc pl-5 space-y-1 text-base text-foreground">
+            <li>{t('vault.wipeItemSpace')}</li>
+            <li>{t('vault.wipeItemCases')}</li>
+            <li>{t('vault.wipeItemRecordings')}</li>
+            <li>{t('vault.wipeItemSettings')}</li>
+          </ul>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
             <Button
               type="button"
-              variant="danger"
-              disabled={wipeConfirmWord.trim().toUpperCase() !== 'DELETE'}
-              isLoading={isWiping}
-              onClick={handleConfirmWipe}
+              variant="secondary"
+              onClick={() => {
+                setIsWipeOpen(false);
+                setIsBackupOpen(true);
+              }}
             >
-              Permanently Delete Everything
+              {t('vault.backUpFirstBtn')}
             </Button>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                ref={cancelWipeBtnRef}
+                type="button"
+                variant="outline"
+                onClick={() => setIsWipeOpen(false)}
+              >
+                {t('common.cancel')}
+              </Button>
+              <HoldToDeleteButton
+                label={t('vault.holdToDeleteBtn')}
+                holdingText={(sec) => t('vault.holdProgress', { seconds: sec })}
+                cancelledAnnouncement={t('vault.holdCancelled')}
+                isLoading={isWiping}
+                onConfirm={handleConfirmWipe}
+              />
+            </div>
           </div>
         </div>
       </Dialog>

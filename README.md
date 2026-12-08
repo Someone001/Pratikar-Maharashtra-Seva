@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript: Strict](https://img.shields.io/badge/TypeScript-Strict_Mode-blue.svg)](https://www.typescriptlang.org/)
-[![Offline: 100% PWA](https://img.shields.io/badge/PWA-Offline_First-green.svg)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
+[![Offline-First PWA](https://img.shields.io/badge/PWA-Offline_First-blue.svg)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
 [![WCAG: 2.1_AA](https://img.shields.io/badge/Accessibility-WCAG_2.1_AA-purple.svg)](https://www.w3.org/WAI/standards-guidelines/wcag/)
 [![Zero Cloud](https://img.shields.io/badge/Network-Zero_Cloud_Requests-emerald.svg)](docs/PRIVACY.md)
 
@@ -51,16 +51,16 @@ Pratikar strictly references verified statutory provisions and standard operatin
 | ✅ Generates ready-to-send 24-hour statutory takedown complaints | ❌ **Does NOT remove content** from platforms itself |
 | ✅ Cryptographic SHA-256 hash chain evidence logger entirely on device | ❌ **Evidence log is tamper-evident, NOT tamper-proof** or an official court certificate |
 | ✅ Clean printable case summary generator for Police / NCRP | ❌ **Does NOT identify offenders** or track IP addresses |
-| ✅ 100% offline, zero-backend, encrypted on device | ❌ **NOT connected** to any government, police, or tech database |
+| ✅ Offline-first, zero-backend, encrypted on device | ❌ **NOT connected** to any government, police, or tech database |
 
 ---
 
-## 🔒 Absolute Privacy & Security Architecture
+## 🔒 Local Privacy & Security Architecture
 
 1. **Zero Remote Requests**:
    - No backend, no API server, no accounts, no database server, no cookies, no third-party scripts, no analytics, no telemetry.
    - Enforced by Content Security Policy (`connect-src 'self'`).
-2. **Absolute Zero Intimate Media Storage Policy**:
+2. **No Intimate Media Storage Policy**:
    - Pratikar refuses intimate images and stores only evidence of threats, calls and messages.
    - Evidence records consist of web URLs, usernames, phone numbers, timestamps, and cryptographic SHA-256 hashes (plus optional encrypted threat/call/message captures in the locked Capture Inbox).
    - In-memory file hashing reads files into ephemeral RAM buffers, computes the SHA-256 digital fingerprint via Web Crypto API, and immediately discards the file.
@@ -119,7 +119,7 @@ Anyone can independently verify that Pratikar never sends data across the networ
 2. **Simulate Offline / Airplane Mode**:
    - Enable Airplane Mode or set Network Throttling to **Offline**.
    - Navigate through every screen, create cases, hash files, and generate documents.
-   - **Result**: The application functions with 100% completeness because all logic and assets are local.
+   - **Result**: The application continues to function offline because all logic and assets are local.
 3. **Inspect Content Security Policy (CSP)**:
    - Inspect the `<meta http-equiv="Content-Security-Policy">` tag in `index.html` and the `_headers` / `vercel.json` files:
    - `connect-src 'self'` restricts all fetch/WebSocket traffic to the app's own origin, blocking all third-party endpoints.

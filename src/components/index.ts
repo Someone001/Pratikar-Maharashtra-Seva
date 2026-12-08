@@ -17,4 +17,5 @@ export * from './Accordion';
 export * from './CopyButton';
 export * from './PanicButton';
 export * from './ExternalLinkModal';
+export * from './HoldToDeleteButton';
 

@@ -72,7 +72,7 @@ export const Dialog: React.FC<DialogProps> = ({
       onCancel={handleCancel}
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
-      className={`fixed inset-0 m-auto w-full ${maxWidthStyles[maxWidth]} rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm open:animate-in open:fade-in open:zoom-in-95 closed:animate-out closed:fade-out closed:zoom-out-95`}
+      className={`fixed inset-0 m-auto w-full ${maxWidthStyles[maxWidth]} rounded-lg border border-border bg-card p-0 text-card-foreground shadow-sm backdrop:bg-black/50`}
     >
       <div className="flex flex-col p-6">
         <div className="flex items-start justify-between gap-4 pb-4">

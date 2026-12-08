@@ -1,91 +1,93 @@
 :root {
-  color-scheme: dark;
-  /* Trauma-informed calm palette: deep slate, soothing teal, soft amber */
-  --color-bg: #0f172a;
-  --color-fg: #f8fafc;
-  --color-card: #1e293b;
-  --color-card-fg: #f1f5f9;
-  --color-surface: #334155;
-  --color-border: #475569;
-  --color-muted: #1e293b;
-  --color-muted-fg: #cbd5e1;
+  color-scheme: light;
+  /* Clean White, Near-Black, and Blue design tokens */
+  --color-bg: #ffffff;
+  --color-fg: #0b0f1a;
+  --color-strong: #0b0f1a;
+  --color-card: #ffffff;
+  --color-card-fg: #0b0f1a;
+  --color-surface: #f5f7fa;
+  --color-border: #d9dee7;
+  --color-muted: #f5f7fa;
+  --color-muted-fg: #4a5568;
+  --color-disabled-fg: #8a94a6;
 
-  /* Primary brand: Calming, steady teal (WCAG AA compliant contrast) */
-  --color-primary: #2dd4bf;
-  --color-primary-hover: #5eead4;
-  --color-primary-fg: #0f172a;
+  /* Primary Blue */
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-primary-pressed: #1e3a8a;
+  --color-primary-fg: #ffffff;
+  --color-primary-tint: #eff4ff;
+  --color-primary-border: #bfd2ff;
 
-  /* Secondary: Soft slate */
-  --color-secondary: #334155;
-  --color-secondary-fg: #f8fafc;
+  /* Secondary (White with blue border & text) */
+  --color-secondary: #ffffff;
+  --color-secondary-fg: #1d4ed8;
 
-  /* Accent: Sky blue */
-  --color-accent: #38bdf8;
-  --color-accent-fg: #0f172a;
+  /* Accent */
+  --color-accent: #1d4ed8;
+  --color-accent-fg: #ffffff;
 
-  /* Warning: Warm amber (no aggressive red walls) */
-  --color-warning: #fbbf24;
-  --color-warning-fg: #0f172a;
-  --color-warning-surface: #451a03;
+  /* Warning */
+  --color-warning: #b54708;
+  --color-warning-fg: #ffffff;
+  --color-warning-surface: #fffaeb;
+  --color-warning-border: #fedf89;
 
-  /* Danger: Muted rose (used sparingly for critical destructive actions) */
-  --color-danger: #fb7185;
-  --color-danger-fg: #0f172a;
-  --color-danger-surface: #4c0519;
+  /* Danger (destructive actions only) */
+  --color-danger: #b42318;
+  --color-danger-fg: #ffffff;
+  --color-danger-surface: #fef3f2;
+  --color-danger-border: #fecdca;
 
-  /* Success: Forest emerald */
-  --color-success: #34d399;
-  --color-success-fg: #0f172a;
-  --color-success-surface: #064e3b;
+  /* Success */
+  --color-success: #067647;
+  --color-success-fg: #ffffff;
+  --color-success-surface: #ecfdf3;
+  --color-success-border: #abefc6;
 
-  --radius: 0.5rem;
+  --radius: 8px;
   --font-scale: 1;
 }
 
-/* Light / High-contrast mode */
-[data-theme='light'] {
-  color-scheme: light;
-  --color-bg: #f8fafc;
-  --color-fg: #0f172a;
-  --color-card: #ffffff;
-  --color-card-fg: #0f172a;
-  --color-surface: #f1f5f9;
-  --color-border: #cbd5e1;
-  --color-muted: #f1f5f9;
-  --color-muted-fg: #64748b;
+/* Dark mode (if active) */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0b0f1a;
+  --color-fg: #ffffff;
+  --color-strong: #ffffff;
+  --color-card: #111827;
+  --color-card-fg: #ffffff;
+  --color-surface: #1e293b;
+  --color-border: #334155;
+  --color-muted: #1e293b;
+  --color-muted-fg: #cbd5e1;
+  --color-disabled-fg: #8a94a6;
 
-  --color-primary: #0f766e;
-  --color-primary-hover: #115e59;
-  --color-primary-fg: #ffffff;
+  --color-primary: #6b9bff;
+  --color-primary-hover: #93c5fd;
+  --color-primary-pressed: #3b82f6;
+  --color-primary-fg: #0b0f1a;
+  --color-primary-tint: #172554;
+  --color-primary-border: #1e40af;
 
-  --color-secondary: #e2e8f0;
-  --color-secondary-fg: #1e293b;
-
-  --color-accent: #0369a1;
-  --color-accent-fg: #ffffff;
-
-  --color-warning: #b45309;
-  --color-warning-fg: #ffffff;
-  --color-warning-surface: #fef3c7;
-
-  --color-danger: #be123c;
-  --color-danger-fg: #ffffff;
-  --color-danger-surface: #ffe4e6;
-
-  --color-success: #047857;
-  --color-success-fg: #ffffff;
-  --color-success-surface: #d1fae5;
+  --color-secondary: #111827;
+  --color-secondary-fg: #6b9bff;
 }
 
 /* Accessibility: High-contrast override */
 [data-contrast='high'] {
   --color-bg: #000000 !important;
   --color-fg: #ffffff !important;
+  --color-strong: #ffffff !important;
   --color-card: #000000 !important;
   --color-card-fg: #ffffff !important;
+  --color-surface: #000000 !important;
   --color-border: #ffffff !important;
   --color-primary: #ffff00 !important;
   --color-primary-fg: #000000 !important;
+  --color-primary-tint: #111111 !important;
+  --color-primary-border: #ffff00 !important;
   --color-warning: #ffa500 !important;
   --color-warning-fg: #000000 !important;
   --color-danger: #ff5555 !important;
@@ -101,7 +103,9 @@
   --font-scale: 1.4;
 }
 
-/* Apply font scale to base typography */
-body {
-  font-size: calc(1rem * var(--font-scale));
+/* Accessibility: Reduced motion */
+[data-reduced-motion='true'] * {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
 }

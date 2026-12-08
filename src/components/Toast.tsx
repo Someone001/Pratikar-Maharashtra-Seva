@@ -61,7 +61,7 @@ export const Toast: React.FC<ToastProps> = ({
     <div
       aria-live="polite"
       role="status"
-      className="fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-3 rounded-xl border p-4 shadow-xl backdrop-blur-md transition-all animate-in slide-in-from-bottom-5"
+      className="fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-3 rounded-lg border border-border bg-card p-4 shadow-sm transition-all"
     >
       <div className={`flex items-center gap-3 w-full rounded-lg ${typeStyles[toast.type]}`}>
         {icons[toast.type]}
