@@ -7,6 +7,7 @@ import type { CaseRecord, PlaintextSettings } from '../types';
 import { Layout } from './Layout';
 import { OnboardingView } from '../features/onboarding/OnboardingView';
 import { UnlockView } from '../features/vault/UnlockView';
+import { DailyNotesView } from '../features/decoy/DailyNotesView';
 import { HomeView } from '../features/home/HomeView';
 import { NewCaseWizard } from '../features/cases/NewCaseWizard';
 import { CaseDetailView } from '../features/cases/CaseDetailView';
@@ -17,6 +18,9 @@ import { EvidenceLedgerView } from '../features/evidence/EvidenceLedgerView';
 import { PrintableSummary } from '../features/documents/PrintableSummary';
 import { HelplinesView } from '../features/resources/HelplinesView';
 import { SettingsView } from '../features/settings/SettingsView';
+import { GuidedPathView } from '../features/guided/GuidedPathView';
+import { MoreView } from '../features/more/MoreView';
+import { QuickCaptureScreen } from '../features/capture/QuickCaptureScreen';
 
 // Case Detail Wrapper component that retrieves case by URL parameter
 const CaseDetailRouteWrapper: React.FC<{ activeCase: CaseRecord | null; onSelectCase: (c: CaseRecord) => void }> = ({
@@ -53,7 +57,7 @@ const CaseDetailRouteWrapper: React.FC<{ activeCase: CaseRecord | null; onSelect
 };
 
 const AppContent: React.FC = () => {
-  const { isInitialized, isUnlocked, activeKey, isLoading } = useVault();
+  const { isInitialized, isUnlocked, activeKey, activeSlotIndex, isLoading } = useVault();
   const { t } = useI18n();
   const navigate = useNavigate();
 
@@ -103,10 +107,10 @@ const AppContent: React.FC = () => {
   }, [loadInitialSettings]);
 
   useEffect(() => {
-    if (isUnlocked) {
+    if (isUnlocked && activeSlotIndex === 0) {
       loadCases();
     }
-  }, [isUnlocked, loadCases]);
+  }, [isUnlocked, activeSlotIndex, loadCases]);
 
   if (isLoading) {
     return (
@@ -127,6 +131,10 @@ const AppContent: React.FC = () => {
     return <UnlockView />;
   }
 
+  if (activeSlotIndex === 1) {
+    return <DailyNotesView />;
+  }
+
   return (
     <Layout isCamouflage={settings.camouflageMode}>
       <Routes>
@@ -141,9 +149,23 @@ const AppContent: React.FC = () => {
               onNavigateNewCase={() => navigate('/cases/new')}
               onNavigateHelplines={() => navigate('/helplines')}
               onNavigateEvidenceHasher={() => navigate('/evidence')}
+              onNavigateGuided={() => navigate('/guided')}
+              onNavigateCapture={() => navigate('/capture')}
+              onNavigateCases={() => navigate('/cases')}
             />
           }
         />
+        <Route
+          path="/guided"
+          element={
+            <GuidedPathView
+              onStartTakedown={() => navigate('/wizard')}
+              onOpenCapture={() => navigate('/capture')}
+            />
+          }
+        />
+        <Route path="/capture" element={<QuickCaptureScreen />} />
+        <Route path="/more" element={<MoreView />} />
         <Route
           path="/cases"
           element={
@@ -214,9 +236,23 @@ const AppContent: React.FC = () => {
               onNavigateNewCase={() => navigate('/cases/new')}
               onNavigateHelplines={() => navigate('/helplines')}
               onNavigateEvidenceHasher={() => navigate('/evidence')}
+              onNavigateGuided={() => navigate('/guided')}
+              onNavigateCapture={() => navigate('/capture')}
+              onNavigateCases={() => navigate('/cases')}
             />
           }
         />
+        <Route
+          path="/guided"
+          element={
+            <GuidedPathView
+              onStartTakedown={() => navigate('/wizard')}
+              onOpenCapture={() => navigate('/capture')}
+            />
+          }
+        />
+        <Route path="/capture" element={<QuickCaptureScreen />} />
+        <Route path="/more" element={<MoreView />} />
       </Routes>
     </Layout>
   );

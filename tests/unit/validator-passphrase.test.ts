@@ -62,3 +62,4 @@ describe('Passphrase Strength Evaluator', () => {
     expect(res.feedbackKey).toBe('passphrase.fourWords');
   });
 });
+

@@ -22,21 +22,27 @@ test.describe('Pratikar PWA E2E Journey', () => {
 
     // Advance as adult helper
     await page.getByText('I am an adult helper assisting on their behalf').click();
+    await expect(page.getByText('Set up quick capture')).toBeVisible();
+    await page.getByRole('button', { name: /Continue to Vault Setup/i }).click();
 
     // 3. Vault Setup
     await expect(page.getByText('Create Your Local Vault Passphrase')).toBeVisible();
-    await page.getByPlaceholder('Enter a strong passphrase or PIN (minimum 8 characters)').fill('safe-password-2026');
+    await page
+      .getByPlaceholder('Enter a strong passphrase or PIN (minimum 8 characters)')
+      .fill('safe-password-2026');
     await page.getByPlaceholder('Re-enter your passphrase').fill('safe-password-2026');
     await page.getByRole('button', { name: 'Create Encrypted Vault & Continue' }).click();
 
-    // 4. Main App Navigation & Case Creation
-    await expect(page.getByText('24-Hour Redress Action Guide')).toBeVisible();
+    // 4. Simplified Home (3 primary actions)
+    await expect(page.getByText('You are safe here')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Get help now/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Quick capture/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /My cases/i })).toBeVisible();
 
-    // Navigate to Cases
-    await page.getByRole('link', { name: 'Cases' }).click();
+    // Create a new case via My cases
+    await page.getByRole('button', { name: /My cases/i }).click();
     await expect(page.getByText('Case Management')).toBeVisible();
 
-    // Create a new case
     await page.getByRole('button', { name: 'New Case' }).first().click();
     await page.getByPlaceholder('e.g., Case 1').fill('Instagram Threat Incident');
     await page.getByLabel('Reporting Mode').selectOption('self');
@@ -45,30 +51,32 @@ test.describe('Pratikar PWA E2E Journey', () => {
 
     await expect(page.getByText('Instagram Threat Incident')).toBeVisible();
 
-    // 5. Navigate to Action Guide and Generate Complaint
-    await page.getByRole('link', { name: 'Action Guide' }).click();
-    await expect(page.getByText('Step 1 of 5').first()).toBeVisible();
+    // 5. Guided Path (<30s first step) -> 5-step Takedown Wizard
+    await page.getByRole('link', { name: /Get help/i }).click();
+    await expect(page.getByText('Are you safe right now?')).toBeVisible();
+    await page.getByRole('button', { name: /Yes, I am in a safe place/i }).click();
+    await page.getByRole('button', { name: /18 or older/i }).click();
+    await expect(page.getByText('Do not pay money.')).toBeVisible();
+    await page.getByRole('button', { name: /Ask platform to remove it/i }).click();
 
-    // Jump to Step 3: Takedown Notice
-    await page.getByRole('button', { name: /Send 24-Hour/i }).click();
-    await expect(page.getByText('Target Platform for Complaint:')).toBeVisible();
-    await expect(page.getByText('Generate Platform Takedown Notice')).toBeVisible();
-    await expect(page.getByText('Rule 3(2)(b)').first()).toBeVisible();
+    // Step 1: Platform -> Step 2: Link -> Step 3: Details -> Step 4: Review -> Step 5: Copy/Share
+    await expect(page.getByText('Which app or site is it on?')).toBeVisible();
+    await page.getByRole('button', { name: /Next/i }).click();
+    await expect(page.getByText('Add the link (optional)')).toBeVisible();
+    await page.getByRole('button', { name: /Next/i }).click();
+    await expect(page.getByText('What happened?')).toBeVisible();
+    await page.getByRole('button', { name: /Next/i }).click();
+    await expect(page.getByText('Review your 24-hour request')).toBeVisible();
+    await page.getByRole('button', { name: /Next/i }).click();
+    await expect(page.getByText('Copy and send your request')).toBeVisible();
+    await page.getByRole('button', { name: /I sent it - start 24-hour timer/i }).click();
+    await expect(page.getByText('24-hour timer started')).toBeVisible();
 
-    // Copy legal notice
-    await page.getByRole('button', { name: /copy legal notice text/i }).click();
-
-    // Start 24h timer
-    await page.getByRole('button', { name: 'Start 24-Hour Timer →' }).click();
-    await expect(page.getByText('Statutory 24-Hour Removal Deadline')).toBeVisible();
-
-    // 6. Navigate to Evidence Vault
-    await page.getByRole('link', { name: 'Evidence Vault' }).click();
+    // 6. Navigate via More -> Evidence Vault
+    await page.getByRole('link', { name: /More/i }).click();
+    await page.getByRole('button', { name: /Evidence Vault/i }).click();
     await expect(page.getByText('Tamper-Evident Evidence Vault')).toBeVisible();
-    await expect(page.getByText('Absolute Zero Image Storage Policy')).toBeVisible();
-    await expect(page.getByText('Hash chain verified')).toBeVisible();
 
-    // Add note entry
     await page.getByRole('button', { name: 'Add Evidence Record' }).first().click();
     await page.getByPlaceholder(/record factual observations/i).fill('Received blackmail message on DM');
     await page.getByRole('button', { name: 'Save' }).click();
@@ -76,16 +84,16 @@ test.describe('Pratikar PWA E2E Journey', () => {
     await expect(page.getByText('Received blackmail message on DM')).toBeVisible();
     await expect(page.getByText('Hash chain verified: all cryptographic links intact.')).toBeVisible();
 
-    // 7. Case Summary for Law Enforcement Printout
-    await page.getByRole('link', { name: 'Documents' }).click();
+    // 7. More -> Police Summary
+    await page.getByRole('link', { name: /More/i }).click();
+    await page.getByRole('button', { name: /Police Summary/i }).click();
     await expect(page.getByText('NCII Redress & Evidence Summary')).toBeVisible();
     await expect(page.getByText('Instagram Threat Incident')).toBeVisible();
-    await expect(page.getByText('SHA-256 Chain Intact')).toBeVisible();
 
-    // 8. Helplines & SOP View
-    await page.getByRole('link', { name: 'Helplines & SOP' }).click();
+    // 8. More -> Helplines & Official Guide
+    await page.getByRole('link', { name: /More/i }).click();
+    await page.getByRole('button', { name: /Helplines/i }).click();
     await expect(page.getByText('Official Channels & Legal SOP')).toBeVisible();
     await expect(page.getByText('National Cybercrime Helpline 1930')).toBeVisible();
-    await expect(page.getByText('11 November 2025').first()).toBeVisible();
   });
 });

@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useI18n } from '../../lib/i18n';
 import { useVault } from './VaultContext';
+import { QuickCapturePanel } from '../capture/QuickCapturePanel';
+import { PwaInstallCard } from '../pwa/PwaInstallCard';
+import { PanicButton } from '../../components/PanicButton';
 import {
   Button,
   Card,
@@ -77,7 +80,10 @@ export const UnlockView: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
+    <div className="mx-auto max-w-md px-4 py-8 space-y-6">
+      <div className="flex justify-end">
+        <PanicButton />
+      </div>
       <Card className="border-primary/20 shadow-xl">
         <form onSubmit={handleUnlock}>
           <CardHeader className="text-center">
@@ -170,6 +176,10 @@ export const UnlockView: React.FC = () => {
           </CardFooter>
         </form>
       </Card>
+
+      <QuickCapturePanel />
+
+      <PwaInstallCard />
 
       {/* Emergency Wipe Confirmation Modal */}
       <Dialog

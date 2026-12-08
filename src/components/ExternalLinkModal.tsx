@@ -106,3 +106,4 @@ export const SafeExternalLink: React.FC<SafeExternalLinkProps> = ({
     </>
   );
 };
+

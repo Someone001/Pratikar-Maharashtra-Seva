@@ -14,7 +14,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, isCamouflage }) => {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navigation isCamouflage={isCamouflage} />
 
-      <main className="flex-1 pb-16 pt-4 sm:pt-6">
+      <main className="flex-1 pb-24 pt-4 sm:pt-6">
         <div className="mx-auto max-w-6xl px-4">{children}</div>
       </main>
 

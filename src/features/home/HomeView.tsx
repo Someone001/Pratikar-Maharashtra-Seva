@@ -1,244 +1,151 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useI18n } from '../../lib/i18n';
 import { useVault } from '../vault/VaultContext';
-import { getCases, getReportsByCase } from '../../lib/storage';
-import type { CaseRecord, ReportRecord } from '../../types';
-import { Button, Card, CardHeader, CardTitle, CardContent, Badge } from '../../components';
+import { getCaptureInboxCount, getCases } from '../../lib/storage';
+import type { CaseRecord } from '../../types';
+import { Banner, Button, Card, CardContent } from '../../components';
 
 export interface HomeViewProps {
   onSelectCase: (c: CaseRecord) => void;
   onNavigateNewCase: () => void;
   onNavigateHelplines: () => void;
   onNavigateEvidenceHasher: () => void;
-}
-
-interface CaseWithReports {
-  caseRecord: CaseRecord;
-  pendingReports: ReportRecord[];
+  onNavigateGuided?: () => void;
+  onNavigateCapture?: () => void;
+  onNavigateCases?: () => void;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
-  onSelectCase,
-  onNavigateNewCase,
-  onNavigateHelplines,
   onNavigateEvidenceHasher,
+  onNavigateGuided,
+  onNavigateCapture,
+  onNavigateCases,
 }) => {
   const { t } = useI18n();
   const { activeKey } = useVault();
 
-  const [casesWithReports, setCasesWithReports] = useState<CaseWithReports[]>([]);
-  const [filterMode, setFilterMode] = useState<'all' | 'assisted'>('all');
-  const [isLoading, setIsLoading] = useState(true);
+  const [caseCount, setCaseCount] = useState(0);
+  const [inboxCount, setInboxCount] = useState(0);
 
-  const loadData = useCallback(async () => {
+  const loadSummary = useCallback(async () => {
     if (!activeKey) return;
-    setIsLoading(true);
     try {
-      const allCases = await getCases(activeKey);
-      const items: CaseWithReports[] = [];
-
-      for (const c of allCases) {
-        const reps = await getReportsByCase(c.id, activeKey);
-        const pending = reps.filter((r) => r.outcome === 'pending');
-        items.push({ caseRecord: c, pendingReports: pending });
-      }
-
-      setCasesWithReports(items);
-    } catch (err) {
-      console.error('Failed to load dashboard cases:', err);
-    } finally {
-      setIsLoading(false);
+      const [allCases, count] = await Promise.all([
+        getCases(activeKey),
+        getCaptureInboxCount(),
+      ]);
+      setCaseCount(allCases.length);
+      setInboxCount(count);
+    } catch {
+      // Non-fatal summary load error
     }
   }, [activeKey]);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
-
-  // Compute remaining hours / minutes for pending report chip
-  const formatTimeRemaining = (dueAtIso: string): string => {
-    const diffMs = new Date(dueAtIso).getTime() - Date.now();
-    if (diffMs <= 0) {
-      return 'Deadline passed';
-    }
-    const h = Math.floor(diffMs / (1000 * 60 * 60));
-    const m = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-    return `${h}h ${m}m remaining`;
-  };
-
-  const filteredCases = casesWithReports.filter((item) => {
-    if (filterMode === 'assisted') {
-      return item.caseRecord.mode === 'assisted';
-    }
-    return true;
-  });
+    void loadSummary();
+  }, [loadSummary]);
 
   return (
-    <div className="space-y-6">
-      {/* Top Welcome / Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-5">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-            24-Hour Redress Action Guide
-          </h1>
-          <p className="text-sm text-muted-foreground pt-1">
-            {t('app.name')} • {t('app.nativeName')} — Privacy-first incident management & statutory 24-hour takedown assistance.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button onClick={onNavigateNewCase}>
-            + New Incident Case
-          </Button>
-          <Button variant="secondary" onClick={onNavigateHelplines}>
-            🛡️ Helplines
-          </Button>
-          <Button variant="outline" onClick={onNavigateEvidenceHasher}>
-            # Hash a File
-          </Button>
-        </div>
+    <div className="mx-auto max-w-xl space-y-6 py-2">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          {t('home.title')}
+        </h1>
+        <p className="text-sm text-muted-foreground">{t('home.subtitle')}</p>
       </div>
 
-      {/* Filter / Mode Bar */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            View:
-          </span>
-          <button
-            type="button"
-            onClick={() => setFilterMode('all')}
-            className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-              filterMode === 'all'
-                ? 'bg-primary text-primary-foreground font-semibold'
-                : 'bg-surface text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            All Cases ({casesWithReports.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterMode('assisted')}
-            className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-              filterMode === 'assisted'
-                ? 'bg-primary text-primary-foreground font-semibold'
-                : 'bg-surface text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Helping Someone ({casesWithReports.filter((c) => c.caseRecord.mode === 'assisted').length})
-          </button>
-        </div>
-      </div>
-
-      {/* Empty State */}
-      {!isLoading && filteredCases.length === 0 && (
-        <Card variant="muted" className="p-8 sm:p-12 text-center space-y-4 border-dashed border-border/80">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary text-2xl">
-            🛡️
-          </div>
-          <div className="max-w-md mx-auto space-y-2">
-            <h3 className="text-lg font-bold text-foreground">
-              You are safe here. Everything stays on this device.
-            </h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              No incident case has been created yet. When you are ready, follow our calm step-by-step wizard to document threats, generate 24-hour takedown notices, and track removal deadlines.
-            </p>
-          </div>
-          <div className="pt-2">
-            <Button size="lg" onClick={onNavigateNewCase}>
-              Create Your First Case →
+      {inboxCount > 0 && (
+        <Banner variant="info" title={t('capture.inboxReadyTitle')}>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <span>
+              {t('capture.inboxReadyBody')} ({inboxCount})
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              className="min-h-[48px]"
+              onClick={onNavigateEvidenceHasher}
+            >
+              {t('capture.reviewInboxBtn')}
             </Button>
           </div>
-        </Card>
+        </Banner>
       )}
 
-      {/* Case Cards List (Section 8.4) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filteredCases.map(({ caseRecord, pendingReports }) => {
-          const isDemo = caseRecord.id.includes('demo');
-          return (
-            <Card
-              key={caseRecord.id}
-              className={`hover:border-primary/50 transition-all cursor-pointer shadow-sm ${
-                isDemo ? 'border-amber-500/40 bg-amber-950/10' : 'border-border'
-              }`}
-              onClick={() => onSelectCase(caseRecord)}
+      {/* At most three large primary actions (48px+ tap targets) */}
+      <div className="space-y-3">
+        <Card className="border-primary/40 bg-primary/10">
+          <CardContent className="p-3">
+            <Button
+              type="button"
+              size="lg"
+              fullWidth
+              className="min-h-[56px] justify-between px-4 text-left"
+              onClick={() => {
+                if (onNavigateGuided) onNavigateGuided();
+                else window.location.hash = '#/guided';
+              }}
             >
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <CardTitle className="text-base sm:text-lg font-bold">
-                      {caseRecord.nickname}
-                    </CardTitle>
-                    {isDemo && (
-                      <Badge variant="warning" size="sm">
-                        DEMO DATA
-                      </Badge>
-                    )}
-                  </div>
-                  <Badge
-                    variant={
-                      caseRecord.status === 'active'
-                        ? 'info'
-                        : caseRecord.status === 'resolved'
-                          ? 'success'
-                          : 'default'
-                    }
-                    size="sm"
-                  >
-                    {caseRecord.status}
-                  </Badge>
-                </div>
-              </CardHeader>
+              <div>
+                <span className="block text-base font-bold">{t('home.getHelpTitle')}</span>
+                <span className="block text-xs font-normal opacity-90">{t('home.getHelpDesc')}</span>
+              </div>
+              <span aria-hidden="true" className="text-xl">→</span>
+            </Button>
+          </CardContent>
+        </Card>
 
-              <CardContent className="space-y-3 pt-0">
-                <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                  <span>
-                    Mode: <strong>{caseRecord.mode === 'assisted' ? `Helper (${caseRecord.helperName || 'Volunteer'})` : 'Self'}</strong>
-                  </span>
-                  <span>•</span>
-                  <span>
-                    Platforms: <strong>{caseRecord.platforms.join(', ') || 'None specified'}</strong>
-                  </span>
-                </div>
+        <Card className="border-border">
+          <CardContent className="p-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              fullWidth
+              className="min-h-[56px] justify-between px-4 text-left"
+              onClick={() => {
+                if (onNavigateCapture) onNavigateCapture();
+                else window.location.hash = '#/capture';
+              }}
+            >
+              <div>
+                <span className="block text-base font-semibold text-foreground">
+                  {t('home.quickCaptureTitle')}
+                </span>
+                <span className="block text-xs font-normal text-muted-foreground">
+                  {t('home.quickCaptureDesc')}
+                </span>
+              </div>
+              <span aria-hidden="true" className="text-xl">→</span>
+            </Button>
+          </CardContent>
+        </Card>
 
-                {/* Pending Takedown Countdown Chips (Section 8.4) */}
-                {pendingReports.length > 0 && (
-                  <div className="space-y-1.5 pt-1">
-                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold block">
-                      Statutory 24-Hour Countdown:
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {pendingReports.map((rep) => {
-                        const remaining = formatTimeRemaining(rep.dueAt);
-                        const isOverdue = remaining.includes('passed');
-                        return (
-                          <div
-                            key={rep.id}
-                            className={`rounded-md px-2.5 py-1 text-xs font-mono font-medium border ${
-                              isOverdue
-                                ? 'bg-warning-surface/30 border-warning text-warning'
-                                : 'bg-primary/10 border-primary/40 text-primary'
-                            }`}
-                          >
-                            ⏱️ {rep.platform}: {remaining}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between pt-2 border-t border-border/40 text-xs">
-                  <span className="text-muted-foreground">
-                    Next Action: <span className="text-foreground font-medium">Review Redress Action Plan →</span>
-                  </span>
-                  <span className="text-primary font-semibold">Open Case</span>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+        <Card className="border-border">
+          <CardContent className="p-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              fullWidth
+              className="min-h-[56px] justify-between px-4 text-left"
+              onClick={() => {
+                if (onNavigateCases) onNavigateCases();
+                else window.location.hash = '#/cases';
+              }}
+            >
+              <div>
+                <span className="block text-base font-semibold text-foreground">
+                  {t('home.myCasesTitle')} ({caseCount})
+                </span>
+                <span className="block text-xs font-normal text-muted-foreground">
+                  {t('home.myCasesDesc')}
+                </span>
+              </div>
+              <span aria-hidden="true" className="text-xl">→</span>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

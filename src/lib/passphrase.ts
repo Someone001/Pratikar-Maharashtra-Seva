@@ -60,3 +60,4 @@ export function evaluatePassphraseStrength(passphrase: string): PassphraseStreng
     isFourWords,
   };
 }
+

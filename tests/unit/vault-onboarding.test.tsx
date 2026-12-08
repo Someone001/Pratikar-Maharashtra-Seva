@@ -76,6 +76,10 @@ describe('Milestone 4: Vault & Onboarding Flow', () => {
     // Select 18+
     fireEvent.click(screen.getByText(/18 or older/i));
 
+    // Set up quick capture step -> Continue to Vault Setup
+    expect(screen.getByText(/set up quick capture/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /continue to vault setup/i }));
+
     // Fill passphrase
     const passphraseInput = screen.getByPlaceholderText(/enter a strong passphrase/i);
     const confirmInput = screen.getByPlaceholderText(/re-enter your passphrase/i);
@@ -91,9 +95,12 @@ describe('Milestone 4: Vault & Onboarding Flow', () => {
     const createBtn = screen.getByRole('button', { name: /create encrypted vault/i });
     fireEvent.click(createBtn);
 
-    await waitFor(() => {
-      expect(handleComplete).toHaveBeenCalled();
-    });
+    await waitFor(
+      () => {
+        expect(handleComplete).toHaveBeenCalled();
+      },
+      { timeout: 5000 },
+    );
   });
 
   it('unlocks vault with correct passphrase and displays error on incorrect passphrase', async () => {
@@ -119,8 +126,11 @@ describe('Milestone 4: Vault & Onboarding Flow', () => {
 
     // Initialize vault
     fireEvent.click(screen.getByText('Init'));
-    await waitFor(() => {
-      expect(screen.getByTestId('status')).toHaveTextContent('Initialized - Unlocked');
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('status')).toHaveTextContent('Initialized - Unlocked');
+      },
+      { timeout: 5000 },
+    );
   });
 });

@@ -126,3 +126,4 @@ export function parseAndValidateUrlList(inputText: string): ValidatedUrlResult[]
 
   return results;
 }
+

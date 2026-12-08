@@ -13,34 +13,23 @@ export const Navigation: React.FC<NavigationProps> = ({ isCamouflage }) => {
   const { t, language, setLanguage } = useI18n();
   const { lock } = useVault();
 
-  const desktopNavLinks = [
-    { to: '/', label: 'Home', icon: '🏠' },
+  const navLinks = [
+    { to: '/', label: t('nav.home'), icon: '🏠' },
+    { to: '/guided', label: t('nav.getHelp'), icon: '🛡️' },
     { to: '/cases', label: t('nav.cases'), icon: '📁' },
-    { to: '/wizard', label: t('nav.wizard'), icon: '⚡' },
-    { to: '/evidence', label: t('nav.evidence'), icon: '🛡️' },
-    { to: '/reports', label: '24h Notices', icon: '⏱️' },
-    { to: '/documents', label: 'Documents', icon: '📄' },
-    { to: '/helplines', label: t('nav.helplines'), icon: '📞' },
-    { to: '/settings', label: t('nav.settings'), icon: '⚙️' },
-  ];
-
-  const mobileBottomLinks = [
-    { to: '/', label: 'Home', icon: '🏠' },
-    { to: '/cases', label: 'Cases', icon: '📁' },
-    { to: '/helplines', label: 'Help', icon: '📞' },
-    { to: '/settings', label: 'Settings', icon: '⚙️' },
+    { to: '/more', label: t('nav.more'), icon: '☰' },
   ];
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5 sm:py-3">
+      <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-2.5">
           {/* Brand / Logo */}
           <NavLink
             to="/"
-            className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg p-1"
+            className="flex min-h-[48px] items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg px-1"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-sm shadow-sm">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-sm shadow-sm">
               {isCamouflage ? '📝' : 'प्र'}
             </div>
             <div>
@@ -48,8 +37,8 @@ export const Navigation: React.FC<NavigationProps> = ({ isCamouflage }) => {
                 {isCamouflage ? 'Notes' : t('app.nativeName')}
               </span>
               {!isCamouflage && (
-                <span className="text-[10px] text-muted-foreground block -mt-0.5">
-                  {t('app.name')} • 24h Redress
+                <span className="text-[11px] text-muted-foreground block -mt-0.5">
+                  {t('app.name')}
                 </span>
               )}
             </div>
@@ -57,14 +46,17 @@ export const Navigation: React.FC<NavigationProps> = ({ isCamouflage }) => {
 
           {/* Right side controls: Language Switch + Lock + Quick Exit */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Language Switcher (Section 8.1) */}
-            <div className="flex items-center rounded-lg border border-border bg-surface p-0.5" role="group" aria-label="Select Language">
+            <div
+              className="flex items-center rounded-lg border border-border bg-surface p-0.5"
+              role="group"
+              aria-label="Select Language"
+            >
               {(['en', 'hi', 'mr'] as const).map((l: Language) => (
                 <button
                   key={l}
                   type="button"
                   onClick={() => setLanguage(l)}
-                  className={`px-1.5 sm:px-2 py-0.5 text-[11px] font-semibold rounded transition-colors ${
+                  className={`min-h-[36px] px-2 py-1 text-xs font-semibold rounded transition-colors ${
                     language === l
                       ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground'
@@ -80,9 +72,9 @@ export const Navigation: React.FC<NavigationProps> = ({ isCamouflage }) => {
               onClick={() => lock(true)}
               title={t('nav.lockVault')}
               aria-label={t('nav.lockVault')}
-              className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-surface/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-foreground hover:bg-surface/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <svg className="h-3.5 w-3.5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="h-4 w-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
               <span className="hidden sm:inline">{t('nav.lockVault')}</span>
@@ -91,49 +83,28 @@ export const Navigation: React.FC<NavigationProps> = ({ isCamouflage }) => {
             <PanicButton />
           </div>
         </div>
-
-        {/* Desktop Navigation Bar */}
-        <nav aria-label="Main Navigation" className="border-t border-border/40 bg-surface/30 overflow-x-auto hidden sm:block">
-          <div className="mx-auto flex max-w-6xl px-2">
-            {desktopNavLinks.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                className={({ isActive }) =>
-                  `flex items-center gap-1.5 px-3 py-2 text-xs font-medium whitespace-nowrap border-b-2 transition-colors ${
-                    isActive
-                      ? 'border-primary text-primary font-bold bg-primary/5'
-                      : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-surface/50'
-                  }`
-                }
-              >
-                <span>{link.icon}</span>
-                <span>{link.label}</span>
-              </NavLink>
-            ))}
-          </div>
-        </nav>
       </header>
 
-      {/* Mobile Bottom Navigation Bar (Section 15) */}
+      {/* Thumb-reachable Bottom Navigation Bar (48px+ targets) */}
       <nav
-        aria-label="Mobile Navigation"
-        className="no-print sm:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-card/95 backdrop-blur-md pb-safe"
+        aria-label="Main Navigation"
+        className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-card/95 backdrop-blur-md pb-safe"
       >
-        <div className="grid grid-cols-4 h-14">
-          {mobileBottomLinks.map((link) => (
+        <div className="mx-auto grid max-w-4xl grid-cols-4 h-16">
+          {navLinks.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               end={link.to === '/'}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-                  isActive ? 'text-primary font-bold' : 'text-muted-foreground'
+                `flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors ${
+                  isActive ? 'text-primary font-bold' : 'text-muted-foreground hover:text-foreground'
                 }`
               }
             >
-              <span className="text-base" aria-hidden="true">{link.icon}</span>
+              <span className="text-base" aria-hidden="true">
+                {link.icon}
+              </span>
               <span>{link.label}</span>
             </NavLink>
           ))}
