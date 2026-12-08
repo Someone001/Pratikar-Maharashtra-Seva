@@ -89,6 +89,16 @@ const AppContent: React.FC = () => {
     }
   }, [isUnlocked, location.pathname, navigate]);
 
+  // Redirect any direct inner-route visit while locked back to the lock screen
+  useEffect(() => {
+    if (isInitialized && !isUnlocked && !isNotesUnlocked) {
+      const allowedPath = notesMode ? '/notes' : '/';
+      if (location.pathname !== allowedPath) {
+        navigate(allowedPath, { replace: true });
+      }
+    }
+  }, [isInitialized, isUnlocked, isNotesUnlocked, notesMode, location.pathname, navigate]);
+
   const [hasChosenLanguage, setHasChosenLanguage] = useState<boolean>(() => {
     try {
       return localStorage.getItem('pratikar_lang_chosen') === '1';

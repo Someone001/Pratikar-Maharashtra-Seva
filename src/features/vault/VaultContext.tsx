@@ -251,11 +251,17 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const handlePageHide = () => {
       lock(true);
     };
+    const handlePageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        lock(true);
+      }
+    };
 
     window.addEventListener('mousemove', handleUserActivity);
     window.addEventListener('keydown', handleUserActivity);
     window.addEventListener('touchstart', handleUserActivity);
     window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
@@ -264,6 +270,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       window.removeEventListener('keydown', handleUserActivity);
       window.removeEventListener('touchstart', handleUserActivity);
       window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [activeKey, isNotesUnlocked, resetIdleTimer, lock]);
