@@ -56,3 +56,6 @@ The wording explicitly warns users **not** to save, forward, or possess child im
 > **Pending Native-Speaker Review**: The simplified grade-6 UI copy in `src/locales/hi.json` (Hindi) and `src/locales/mr.json` (Marathi) — including `langPicker.*`, `privateSpace.*`, `sample.*`, `home.*`, `guided.*`, `more.*`, `wizard.step*`, `capture.*`, `decoy.*`, `backup.*`, and `pwa.*` — was authored for clarity and trauma-informed tone and **needs native-speaker review** before production release.
 
 
+
+## About Pratikar Screen (`about.*` & `settings.aboutPratikarBtn`)
+- Added Marathi (`mr`) and Hindi (`hi`) translations for the **About Pratikar** screen (`about.pageTitle`, `about.intro*`, `about.sec*`, `about.canDo*`, `about.privacy*`, `about.howTo*`, `about.limit*`, `about.lawsIntro`, `about.lastChecked`, `about.techDeps`, `about.buildLabel`, `about.licenseLabel`, `about.repoLabel`) — **status: needs native-speaker review**.

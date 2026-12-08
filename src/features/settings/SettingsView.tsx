@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useI18n } from '../../lib/i18n';
 import { useVault } from '../vault/VaultContext';
 import {
@@ -51,6 +51,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const { wipe, activeKey, activePrivateKey, activeSlotIndex, isInitialized, notesMode, setNotesMode } =
     useVault();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const [settings, setSettings] = useState<PlaintextSettings>({
     language: 'en',
@@ -373,8 +374,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             className="min-h-[52px] justify-start gap-3 text-base"
             onClick={() => setIsWipeOpen(true)}
           >
-            <span aria-hidden="true">🗑️</span>
             <span>{t('settings.emergencyDeleteBtn')}</span>
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            fullWidth
+            className="min-h-[52px] justify-start gap-3 text-base"
+            onClick={() => navigate('/about')}
+          >
+            <span>{t('settings.aboutPratikarBtn')}</span>
           </Button>
         </CardContent>
       </Card>

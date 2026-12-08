@@ -17,6 +17,7 @@ import { EvidenceLedgerView } from '../features/evidence/EvidenceLedgerView';
 import { PrintableSummary } from '../features/documents/PrintableSummary';
 import { HelplinesView } from '../features/resources/HelplinesView';
 import { SettingsView } from '../features/settings/SettingsView';
+import { AboutPratikarView } from '../features/about/AboutPratikarView';
 import { GuidedPathView } from '../features/guided/GuidedPathView';
 import { MoreView } from '../features/more/MoreView';
 import { QuickCaptureScreen } from '../features/capture/QuickCaptureScreen';
@@ -294,6 +295,7 @@ const AppContent: React.FC = () => {
             />
           }
         />
+        <Route path="/about" element={<AboutPratikarView />} />
         <Route
           path="*"
           element={
