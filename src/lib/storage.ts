@@ -129,10 +129,28 @@ export async function saveVaultMetadata(vault: Vault): Promise<void> {
   await db.put('vault', { id: 'primary', vault });
 }
 
+function isValidVaultRecord(vault: unknown): vault is Vault {
+  if (typeof vault !== 'object' || vault === null) return false;
+  const v = vault as Partial<Vault>;
+  if (v.version === 1) {
+    const v1 = vault as Partial<VaultV1>;
+    return Boolean(v1.kdf?.salt && v1.verifier?.iv && v1.verifier?.ciphertext);
+  }
+  if (v.version === 2) {
+    const v2 = vault as Partial<VaultV2>;
+    return Array.isArray(v2.slots) && v2.slots.length >= 1 && Boolean(v2.slots[0]?.kdf?.salt);
+  }
+  return false;
+}
+
 export async function getVaultMetadata(): Promise<Vault | null> {
   const db = await getDb();
-  const record = (await db.get('vault', 'primary')) as { id: string; vault: Vault } | undefined;
-  return record ? record.vault : null;
+  const record = (await db.get('vault', 'primary')) as { id: string; vault: unknown } | undefined;
+  if (!record) return null;
+  if (!isValidVaultRecord(record.vault)) {
+    throw new Error('CORRUPT_VAULT_HEADER');
+  }
+  return record.vault;
 }
 
 export async function hasVault(): Promise<boolean> {
@@ -1221,20 +1239,33 @@ export async function getAuditEvents(): Promise<AuditEvent[]> {
 
 export async function wipeAllData(): Promise<void> {
   if (dbPromise) {
-    const db = await dbPromise;
-    db.close();
+    try {
+      const db = await dbPromise;
+      // Clear all object stores first so no data remains even if deleteDatabase is blocked
+      const storeNames = Array.from(db.objectStoreNames);
+      if (storeNames.length > 0) {
+        const tx = db.transaction(storeNames, 'readwrite');
+        for (const name of storeNames) {
+          await tx.objectStore(name).clear();
+        }
+        await tx.done;
+      }
+      db.close();
+    } catch {
+      // Proceed with deleteDatabase even if store clearing fails
+    }
     dbPromise = null;
   }
 
-  // Delete IndexedDB database completely
+  // Delete IndexedDB database completely (do NOT unregister SW or clear offline static cache)
   await new Promise<void>((resolve, reject) => {
     const req = indexedDB.deleteDatabase(DB_NAME);
     req.onsuccess = () => resolve();
     req.onerror = () => reject(req.error);
-    req.onblocked = () => resolve(); // proceeding even if blocked
+    req.onblocked = () => resolve();
   });
 
-  // Clear any potential session or local items
+  // Clear local/session storage
   localStorage.clear();
   sessionStorage.clear();
 }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { HashRouter, Routes, Route, useNavigate, useParams } from 'react-router-dom';
+import { HashRouter, Routes, Route, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useVault } from '../features/vault/VaultContext';
 import { useI18n } from '../lib/i18n';
 import { getSettings, getCases } from '../lib/storage';
@@ -23,6 +23,8 @@ import { GuidedPathView } from '../features/guided/GuidedPathView';
 import { MoreView } from '../features/more/MoreView';
 import { QuickCaptureScreen } from '../features/capture/QuickCaptureScreen';
 import { QuickCaptureInboxView } from '../features/capture/QuickCaptureInboxView';
+import { NotesLockView } from '../features/notes/NotesLockView';
+import { NotesAppView } from '../features/notes/NotesAppView';
 
 // Case Detail Wrapper component that retrieves case by URL parameter
 const CaseDetailRouteWrapper: React.FC<{ activeCase: CaseRecord | null; onSelectCase: (c: CaseRecord) => void }> = ({
@@ -59,9 +61,33 @@ const CaseDetailRouteWrapper: React.FC<{ activeCase: CaseRecord | null; onSelect
 };
 
 const AppContent: React.FC = () => {
-  const { isInitialized, isUnlocked, activeKey, activeSlotIndex, isLoading } = useVault();
+  const {
+    isInitialized,
+    isUnlocked,
+    isNotesUnlocked,
+    notesMode,
+    setNotesMode,
+    activeKey,
+    activeSlotIndex,
+    isLoading,
+    isCorruptVault,
+    startFresh,
+  } = useVault();
   const { t } = useI18n();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.pathname === '/notes' && !notesMode) {
+      setNotesMode(true);
+    }
+  }, [location.pathname, notesMode, setNotesMode]);
+
+  useEffect(() => {
+    if (isUnlocked && location.pathname === '/notes') {
+      navigate('/', { replace: true });
+    }
+  }, [isUnlocked, location.pathname, navigate]);
 
   const [hasChosenLanguage, setHasChosenLanguage] = useState<boolean>(() => {
     try {
@@ -70,6 +96,20 @@ const AppContent: React.FC = () => {
       return false;
     }
   });
+
+  // Reset language picker & activeCase when vault is wiped
+  useEffect(() => {
+    if (!isInitialized) {
+      setActiveCase(null);
+      try {
+        if (localStorage.getItem('pratikar_lang_chosen') !== '1') {
+          setHasChosenLanguage(false);
+        }
+      } catch {
+        setHasChosenLanguage(false);
+      }
+    }
+  }, [isInitialized]);
 
   const [activeCase, setActiveCase] = useState<CaseRecord | null>(null);
   const [settings, setSettings] = useState<PlaintextSettings>({
@@ -131,6 +171,33 @@ const AppContent: React.FC = () => {
         </div>
       </div>
     );
+  }
+
+  if (isCorruptVault) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-12 text-center space-y-4">
+        <h1 className="text-xl font-bold text-foreground">{t('vault.corruptTitle')}</h1>
+        <p className="text-sm text-muted-foreground">{t('vault.corruptBody')}</p>
+        <button
+          type="button"
+          onClick={async () => {
+            await startFresh();
+            setHasChosenLanguage(false);
+            navigate('/');
+          }}
+          className="min-h-[48px] rounded-lg bg-primary px-6 py-3 text-sm font-bold text-primary-foreground"
+        >
+          {t('vault.startFreshBtn')}
+        </button>
+      </div>
+    );
+  }
+
+  if (notesMode && !isUnlocked) {
+    if (isNotesUnlocked) {
+      return <NotesAppView />;
+    }
+    return <NotesLockView />;
   }
 
   if (!isInitialized && !hasChosenLanguage) {

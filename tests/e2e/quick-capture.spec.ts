@@ -45,12 +45,12 @@ test.describe('Quick Capture Smoke Test (Fake Media Devices)', () => {
     await page.getByLabel(/passphrase/i).fill('123456');
     await page.getByRole('button', { name: /unlock/i }).click();
     await page.getByRole('link', { name: /More/i }).click();
-    await page.getByRole('button', { name: /Quick Capture inbox/i }).click();
+    await page.getByRole('button', { name: /Recordings/i }).click();
     await expect(page.getByText('Quick Capture Inbox')).toBeVisible();
     await expect(page.getByText('VIDEO')).toBeVisible();
     await expect(page.getByText(/SHA-256:/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /Play \/ View/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Export \(encrypted\)/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Save Locked Copy/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /Delete/i })).toBeVisible();
   });
 });

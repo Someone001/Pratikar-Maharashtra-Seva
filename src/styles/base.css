@@ -3,12 +3,18 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    font-size: 16px;
+  }
+
   * {
     @apply border-border;
   }
 
   body {
     @apply bg-background text-foreground transition-colors duration-150;
+    font-size: 1rem;
+    line-height: 1.5;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     overflow-x: hidden;
   }

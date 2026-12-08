@@ -205,10 +205,23 @@ export const EvidenceLedgerView: React.FC<EvidenceLedgerViewProps> = ({ activeCa
                 <p className="text-xs text-muted-foreground">
                   {entries.length} chained entries recorded chronologically with SHA-256 links.
                 </p>
-                {verificationResult?.error && (
-                  <p className="text-xs font-mono text-danger mt-1">
-                    {verificationResult.error}
-                  </p>
+                {verificationResult && !verificationResult.isValid && (
+                  <div className="mt-2 space-y-1.5 text-xs">
+                    <p className="text-foreground font-medium">
+                      {verificationResult.reason ?? t('evidence.chainPlainError')}
+                    </p>
+                    <p className="text-muted-foreground">{t('evidence.chainWhatToDo')}</p>
+                    {verificationResult.error && (
+                      <details className="text-[11px] text-muted-foreground">
+                        <summary className="cursor-pointer font-semibold">
+                          {t('evidence.showDetails')}
+                        </summary>
+                        <p className="font-mono text-danger mt-1 break-all">
+                          {verificationResult.error}
+                        </p>
+                      </details>
+                    )}
+                  </div>
                 )}
               </div>
             </div>

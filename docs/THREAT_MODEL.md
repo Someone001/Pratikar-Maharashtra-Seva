@@ -24,15 +24,16 @@ Pratikar models five distinct adversary classes:
 * **Profile**: An abusive partner, family member, or roommate who has occasional physical access to the victim's unlocked or locked phone. They may pick up the phone when the victim leaves the room or demand to see the phone screen.
 * **Objective**: Discover if the victim is documenting their abuse, preparing a police report, or seeking assistance.
 * **Defences**:
-  * **Disguise / Camouflage Mode**: A single-toggle camouflage mode transforms the app's brand, navigation bar, document headers, and metadata to look like a neutral personal utility ("Daily Notes & Task Checklist") with a notepad icon.
-  * **Two-Slot Vault Header & Alternate Password**: Vault v2 always stores two fixed-length slots of identical structure and size (the second slot is filled with random bytes if no alternate password is set), and unlock always runs PBKDF2 against both slots with identical timing and error messages. Unlocking with the alternate password opens an isolated Daily Notes & Task Checklist workspace without exposing Quick Capture items, evidence logs, backups, or case data.
-  * **Inactivity Auto-Lock**: Automatically purges in-memory encryption keys after 1, 5, or 15 minutes of inactivity (default: 5 min).
-  * **Instant Quick Exit**: Pressing `Escape` twice rapidly or clicking the high-visibility "Quick Exit" button immediately unloads the encryption key from RAM and redirects the browser window to a benign destination (`https://mausam.imd.gov.in` or Wikipedia), overwriting the browser history entry.
-  * **Multi-Tab Synchronization**: When locked in one browser tab, a broadcast message via `BroadcastChannel` instantly locks all concurrent open tabs of Pratikar.
+  * **Look like Notes (Notes Mode)**: Installing via `manifest-notes.webmanifest` (`#/notes`) or toggling **Look like Notes** in Settings switches the app to a completely separate warm cream-and-yellow Notes experience (`Notes` title, notepad icon, system font stack, `"Locked notes"` lock screen, and `"Create a passcode"` setup).
+  * **Identical-Timing Passcode Handling**: Unlocking runs PBKDF2-HMAC-SHA256 (600,000 iterations) on both slots regardless of input. In Notes mode, entering the real passcode opens Pratikar; entering any other passcode opens a realistic, standalone Notes app (with 12 relative-dated notes, folders, search, checklists, and Recently deleted) with zero error message and the same delay. Notes data is stored separately and never reads or reveals real space data.
+  * **Inactivity Auto-Lock & Lock**: Automatically purges in-memory keys after 1, 5, or 15 minutes of inactivity (default: 5 min) and returns to the Notes lock screen when Notes mode is active.
+  * **Instant Quick Exit**: In normal browser mode, pressing `Escape` twice rapidly or clicking Quick Exit unloads keys from RAM and redirects to a benign destination. In Notes mode, it locks immediately back to the Notes lock screen.
+  * **Multi-Tab Synchronization**: When locked in one browser tab, a broadcast message via `BroadcastChannel` instantly locks all concurrent open tabs.
 * **Honest Limitations**:
-  * **Plausible Deniability Scope**: Pratikar's source code is open source, and IndexedDB object store names (`cases`, `evidence`, `capture_inbox`, `decoy_notes`) and record counts are visible on disk. Therefore, the alternate password provides **plausible deniability against casual, immediate coercion only** (e.g., someone demanding you unlock the app in front of them), **not** against a forensic examiner inspecting raw device storage.
-  * If the attacker observes the screen while the victim is actively using the unlocked app in plain view, software cannot prevent visual surveillance. The victim is advised to use a private window and ensure physical privacy.
-  * Browser history or PWA home-screen app icon might still be visible unless run in an incognito window or disguised.
+  * **Open-Source Code**: The source code is open source, so anyone who inspects the codebase or app bundle can see that Notes mode exists.
+  * **Installed Name & Icon Visibility**: Even when installed as "Notes" with a notepad icon, the installed app name and icon remain visible on the home screen and app drawer.
+  * **Forensic Storage Inspection**: IndexedDB object store names (`cases`, `evidence`, `capture_inbox`, etc.) and record counts can be examined forensically on raw device storage. Therefore, Notes mode provides **plausible deniability against casual, immediate coercion only** (e.g., someone demanding you unlock the app in front of them), **not** against a forensic examiner inspecting device storage.
+  * If the attacker observes the screen while the victim is actively using the unlocked real app in plain view, software cannot prevent visual surveillance.
 
 ---
 

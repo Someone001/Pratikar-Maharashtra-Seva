@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import type { Vault } from '../../types';
 import { createVault, unlockVault } from '../../lib/crypto';
+import { abortAllActiveCaptures } from '../../lib/capture';
 import {
   getVaultMetadata,
   hasVault,
@@ -11,9 +12,18 @@ import {
   getSettings,
 } from '../../lib/storage';
 
+import {
+  applyDocumentBranding,
+  isNotesModeActive,
+  setNotesModeActive,
+} from '../../lib/notesMode';
+
 export interface VaultContextType {
   isInitialized: boolean;
   isUnlocked: boolean;
+  isNotesUnlocked: boolean;
+  notesMode: boolean;
+  setNotesMode: (active: boolean) => void;
   activeKey: CryptoKey | null;
   activePrivateKey: CryptoKey | null;
   activeSlotIndex: 0 | 1 | null;
@@ -24,6 +34,8 @@ export interface VaultContextType {
   wipe: () => Promise<void>;
   isLoading: boolean;
   isStorageAvailable: boolean;
+  isCorruptVault: boolean;
+  startFresh: () => Promise<void>;
 }
 
 const VaultContext = createContext<VaultContextType | null>(null);
@@ -35,16 +47,36 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [activeKey, setActiveKey] = useState<CryptoKey | null>(null);
   const [activePrivateKey, setActivePrivateKey] = useState<CryptoKey | null>(null);
   const [activeSlotIndex, setActiveSlotIndex] = useState<0 | 1 | null>(null);
+  const [isNotesUnlocked, setIsNotesUnlocked] = useState<boolean>(false);
+  const [notesMode, setNotesModeState] = useState<boolean>(() => isNotesModeActive());
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isStorageAvailable, setIsStorageAvailable] = useState<boolean>(true);
+  const [isCorruptVault, setIsCorruptVault] = useState<boolean>(false);
+
+  const setNotesMode = useCallback((active: boolean) => {
+    setNotesModeActive(active);
+    setNotesModeState(active);
+  }, []);
+
+  useEffect(() => {
+    const active = isNotesModeActive();
+    if (active) {
+      setNotesModeActive(true);
+      setNotesModeState(true);
+    } else {
+      applyDocumentBranding(false);
+    }
+  }, []);
 
   const idleTimerRef = useRef<number | null>(null);
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
 
   const lock = useCallback((broadcast = true) => {
+    abortAllActiveCaptures();
     setActiveKey(null);
     setActivePrivateKey(null);
     setActiveSlotIndex(null);
+    setIsNotesUnlocked(false);
     logAuditEvent('lock');
     if (broadcast && broadcastChannelRef.current) {
       try {
@@ -57,6 +89,10 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const triggerQuickExit = useCallback(async () => {
     lock(true);
+    if (isNotesModeActive()) {
+      window.location.hash = '#/notes';
+      return;
+    }
     let destination = 'https://www.google.com';
     try {
       const settings = await getSettings();
@@ -74,7 +110,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (idleTimerRef.current) {
       window.clearTimeout(idleTimerRef.current);
     }
-    if (!activeKey) return;
+    if (!activeKey && !isNotesUnlocked) return;
 
     try {
       const settings = await getSettings();
@@ -91,7 +127,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         lock(true);
       }, 5 * 60 * 1000);
     }
-  }, [activeKey, lock]);
+  }, [activeKey, isNotesUnlocked, lock]);
 
   // Set up BroadcastChannel for multi-tab lock
   useEffect(() => {
@@ -101,6 +137,12 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         bc.onmessage = (event) => {
           if (event.data?.type === 'LOCK') {
             lock(false);
+          } else if (event.data?.type === 'WIPE') {
+            abortAllActiveCaptures();
+            setActiveKey(null);
+            setActivePrivateKey(null);
+            setActiveSlotIndex(null);
+            setIsInitialized(false);
           }
         };
         broadcastChannelRef.current = bc;
@@ -145,9 +187,15 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       .then((exists) => {
         setIsInitialized(exists);
         setIsStorageAvailable(true);
+        setIsCorruptVault(false);
       })
-      .catch(() => {
-        setIsStorageAvailable(false);
+      .catch((err) => {
+        if (err instanceof Error && err.message === 'CORRUPT_VAULT_HEADER') {
+          setIsCorruptVault(true);
+          setIsStorageAvailable(true);
+        } else {
+          setIsStorageAvailable(false);
+        }
         setIsInitialized(false);
       })
       .finally(() => {
@@ -155,9 +203,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       });
   }, []);
 
-  // Set up idle tracking and pagehide listeners when unlocked
+  // Set up idle tracking and pagehide listeners when unlocked (real space or Notes app)
   useEffect(() => {
-    if (!activeKey) return;
+    if (!activeKey && !isNotesUnlocked) return;
 
     resetIdleTimer();
 
@@ -183,7 +231,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       window.removeEventListener('touchstart', handleUserActivity);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [activeKey, resetIdleTimer, lock]);
+  }, [activeKey, isNotesUnlocked, resetIdleTimer, lock]);
 
   const initVault = async (
     passphrase: string,
@@ -210,7 +258,14 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (!vault) return false;
 
       const result = await unlockVault(passphrase, vault);
-      if (!result) {
+      if (!result || (isNotesModeActive() && result.slotIndex !== 0)) {
+        if (isNotesModeActive()) {
+          setActiveKey(null);
+          setActivePrivateKey(null);
+          setActiveSlotIndex(null);
+          setIsNotesUnlocked(true);
+          return true;
+        }
         return false;
       }
 
@@ -221,6 +276,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         privateKey = migrated.privateKey;
       }
 
+      setIsNotesUnlocked(false);
       setActiveKey(key);
       setActivePrivateKey(privateKey);
       setActiveSlotIndex(slotIndex);
@@ -233,12 +289,34 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const wipe = async (): Promise<void> => {
-    await logAuditEvent('wipe');
+    abortAllActiveCaptures();
+    if (idleTimerRef.current) {
+      window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+    if (broadcastChannelRef.current) {
+      try {
+        broadcastChannelRef.current.postMessage({ type: 'WIPE' });
+      } catch {
+        // Ignore broadcast error
+      }
+    }
     await wipeAllData();
+    try {
+      localStorage.removeItem('pratikar_notes_app_v1');
+    } catch {
+      // Ignore storage error
+    }
     setActiveKey(null);
     setActivePrivateKey(null);
     setActiveSlotIndex(null);
+    setIsNotesUnlocked(false);
     setIsInitialized(false);
+    setIsCorruptVault(false);
+  };
+
+  const startFresh = async (): Promise<void> => {
+    await wipe();
   };
 
   const isUnlocked = activeKey !== null;
@@ -248,6 +326,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       value={{
         isInitialized,
         isUnlocked,
+        isNotesUnlocked,
+        notesMode,
+        setNotesMode,
         activeKey,
         activePrivateKey,
         activeSlotIndex,
@@ -258,6 +339,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         wipe,
         isLoading,
         isStorageAvailable,
+        isCorruptVault,
+        startFresh,
       }}
     >
       {children}

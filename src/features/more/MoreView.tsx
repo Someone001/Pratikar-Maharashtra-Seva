@@ -1,39 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useI18n } from '../../lib/i18n';
-import { getCaptureInboxCount } from '../../lib/storage';
-import { Badge, Button, Card, CardContent } from '../../components';
+import { Button, Card, CardContent } from '../../components';
 
 export const MoreView: React.FC = () => {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const [inboxCount, setInboxCount] = useState(0);
-
-  useEffect(() => {
-    void getCaptureInboxCount().then(setInboxCount);
-  }, []);
 
   const items = [
-    {
-      to: '/inbox',
-      title: t('more.inboxTitle'),
-      desc: t('more.inboxDesc'),
-      icon: '📥',
-      badge: inboxCount > 0 ? String(inboxCount) : undefined,
-    },
-    { to: '/evidence', title: t('more.evidenceTitle'), desc: t('more.evidenceDesc'), icon: '🛡️' },
-    { to: '/reports', title: t('more.reportsTitle'), desc: t('more.reportsDesc'), icon: '⏱️' },
-    { to: '/documents', title: t('more.documentsTitle'), desc: t('more.documentsDesc'), icon: '📄' },
-    { to: '/helplines', title: t('more.helplinesTitle'), desc: t('more.helplinesDesc'), icon: '📞' },
-    { to: '/sample', title: t('more.sampleTitle'), desc: t('more.sampleDesc'), icon: '✨' },
-    { to: '/settings', title: t('more.settingsTitle'), desc: t('more.settingsDesc'), icon: '⚙️' },
+    { to: '/inbox', title: t('more.inboxTitle'), icon: '📥' },
+    { to: '/helplines', title: t('more.helplinesTitle'), icon: '📞' },
+    { to: '/settings', title: t('more.settingsTitle'), icon: '⚙️' },
   ];
 
   return (
     <div className="mx-auto max-w-xl space-y-5">
       <div>
         <h1 className="text-2xl font-bold text-foreground">{t('more.title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('more.subtitle')}</p>
+        <p className="text-base text-muted-foreground">{t('more.subtitle')}</p>
       </div>
 
       <div className="space-y-3">
@@ -42,39 +26,35 @@ export const MoreView: React.FC = () => {
             <CardContent className="p-3">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 fullWidth
-                className="min-h-[52px] justify-between text-left gap-3"
+                className="min-h-[52px] justify-between px-4 text-left text-base"
                 onClick={() => navigate(item.to)}
               >
-                <div className="flex items-center gap-3">
+                <span className="flex items-center gap-3">
                   <span className="text-xl" aria-hidden="true">
                     {item.icon}
                   </span>
-                  <div>
-                    <span className="block text-sm font-semibold text-foreground">{item.title}</span>
-                    <span className="block text-xs text-muted-foreground font-normal">
-                      {item.desc}
-                    </span>
-                  </div>
-                </div>
-                {item.badge && <Badge variant="info">{item.badge}</Badge>}
+                  <span className="font-semibold text-foreground">{item.title}</span>
+                </span>
+                <span aria-hidden="true">→</span>
               </Button>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <details className="rounded-lg border border-border bg-surface/40 p-4 text-xs text-muted-foreground">
+      <details className="rounded-lg border border-border bg-surface/40 p-4 text-base text-muted-foreground">
         <summary className="cursor-pointer font-semibold text-foreground">
-          {t('more.howItWorksTitle')}
+          {t('about.title')}
         </summary>
-        <p className="mt-2 leading-relaxed">{t('more.howItWorksBody')}</p>
+        <div className="mt-3 space-y-2.5 leading-relaxed text-base">
+          <p>{t('about.securityBody')}</p>
+          <p>{t('about.legalBody')}</p>
+          <p>{t('about.limitsBody')}</p>
+          <p>{t('about.verifyBody')}</p>
+        </div>
       </details>
-
-      <p className="text-xs text-muted-foreground text-center pt-2">
-        {t('app.disclaimerNotice')}
-      </p>
     </div>
   );
 };

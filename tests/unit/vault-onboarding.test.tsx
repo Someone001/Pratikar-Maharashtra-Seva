@@ -76,9 +76,9 @@ describe('Milestone 4: Vault & Onboarding Flow', () => {
     // Select 18+
     fireEvent.click(screen.getByText(/18 or older/i));
 
-    // Set up quick capture step -> Continue to Vault Setup
+    // Set up quick capture step -> Unlock Recordings / Continue
     expect(screen.getByText(/set up quick capture/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /continue to vault setup/i }));
+    fireEvent.click(screen.getByRole('button', { name: /unlock recordings/i }));
 
     // Fill passphrase
     const passphraseInput = screen.getByPlaceholderText(/enter a strong passphrase/i);
@@ -92,7 +92,7 @@ describe('Milestone 4: Vault & Onboarding Flow', () => {
       target: { value: 'password123' },
     });
 
-    const createBtn = screen.getByRole('button', { name: /create encrypted vault/i });
+    const createBtn = screen.getByRole('button', { name: /create private space/i });
     fireEvent.click(createBtn);
 
     await waitFor(

@@ -4,18 +4,24 @@ import { sha256Hex } from './crypto';
 export const GENESIS_PREV_HASH = '0'.repeat(64);
 
 export function canonicalJsonStringify(value: unknown): string {
+  if (typeof value === 'string') {
+    return JSON.stringify(value.normalize('NFC'));
+  }
+
   if (value === null || typeof value !== 'object') {
     return JSON.stringify(value);
   }
 
   if (Array.isArray(value)) {
-    return '[' + value.map((item) => canonicalJsonStringify(item)).join(',') + ']';
+    return '[' + value.map((item) => canonicalJsonStringify(item === undefined ? null : item)).join(',') + ']';
   }
 
-  const keys = Object.keys(value as Record<string, unknown>).sort();
+  const record = value as Record<string, unknown>;
+  const keys = Object.keys(record)
+    .filter((k) => record[k] !== undefined)
+    .sort();
   const keyValues = keys.map((key) => {
-    const val = (value as Record<string, unknown>)[key];
-    return JSON.stringify(key) + ':' + canonicalJsonStringify(val);
+    return JSON.stringify(key.normalize('NFC')) + ':' + canonicalJsonStringify(record[key]);
   });
 
   return '{' + keyValues.join(',') + '}';
@@ -79,6 +85,7 @@ export async function createEvidenceEntry(params: {
 export interface ChainVerificationResult {
   isValid: boolean;
   brokenSeq?: number;
+  reason?: string;
   error?: string;
 }
 
@@ -103,6 +110,7 @@ export async function verifyEvidenceChain(
       return {
         isValid: false,
         brokenSeq: entry.seq,
+        reason: `Entry #${entry.seq} is out of order (expected #${expectedSeq}).`,
         error: `Sequence gap or mismatch: expected sequence #${expectedSeq}, got #${entry.seq}`,
       };
     }
@@ -112,6 +120,7 @@ export async function verifyEvidenceChain(
       return {
         isValid: false,
         brokenSeq: entry.seq,
+        reason: `Entry #${entry.seq} does not link cleanly to the previous entry.`,
         error: `Previous hash pointer invalid at #${entry.seq}: expected ${expectedPrevHash}, found ${entry.prevHash}`,
       };
     }
@@ -132,6 +141,7 @@ export async function verifyEvidenceChain(
       return {
         isValid: false,
         brokenSeq: entry.seq,
+        reason: `Entry #${entry.seq} was changed or damaged after it was saved.`,
         error: `Hash discrepancy detected at #${entry.seq}: stored ${entry.hash}, recomputed ${recomputedHash}`,
       };
     }
@@ -140,22 +150,43 @@ export async function verifyEvidenceChain(
   return { isValid: true };
 }
 
+const caseAppendQueues = new Map<string, Promise<unknown>>();
+
+function runSerializedForCase<T>(caseId: string, task: () => Promise<T>): Promise<T> {
+  const previous = caseAppendQueues.get(caseId) ?? Promise.resolve();
+  const next = previous.then(task, task);
+  caseAppendQueues.set(
+    caseId,
+    next.catch(() => undefined),
+  );
+  return next;
+}
+
 export async function appendEvidenceEntry(
   caseId: string,
   type: EvidenceType,
   fields: Record<string, unknown>,
   key: CryptoKey,
 ): Promise<EvidenceEntry> {
-  const { getEvidenceByCase, saveEvidenceEntry } = await import('./storage');
-  const existing = await getEvidenceByCase(caseId, key);
-  const entry = await createEvidenceEntry({
-    caseId,
-    type,
-    fields,
-    previousEntries: existing,
+  const executeAppend = async (): Promise<EvidenceEntry> => {
+    const { getEvidenceByCase, saveEvidenceEntry } = await import('./storage');
+    const existing = await getEvidenceByCase(caseId, key);
+    const entry = await createEvidenceEntry({
+      caseId,
+      type,
+      fields,
+      previousEntries: existing,
+    });
+    await saveEvidenceEntry(entry, key);
+    return entry;
+  };
+
+  return runSerializedForCase(caseId, async () => {
+    if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+      return navigator.locks.request(`pratikar_chain_${caseId}`, executeAppend);
+    }
+    return executeAppend();
   });
-  await saveEvidenceEntry(entry, key);
-  return entry;
 }
 
 export async function verifyChain(
