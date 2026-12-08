@@ -14,8 +14,8 @@ test.describe('PWA Offline & Manifest Verification', () => {
       }
     });
 
-    // Verify neutral manifest is reachable and valid JSON
-    const notesManifestRes = await page.request.get('/manifest-notes.webmanifest');
+    // Verify single Notes manifest is reachable and valid JSON
+    const notesManifestRes = await page.request.get('/manifest.webmanifest');
     expect(notesManifestRes.ok()).toBe(true);
     const notesManifest = await notesManifestRes.json();
     expect(notesManifest.name).toBe('Notes');

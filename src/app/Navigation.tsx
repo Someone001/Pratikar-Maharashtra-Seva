@@ -42,9 +42,8 @@ function NavIcon({ name }: { name: 'home' | 'help' | 'cases' | 'more' }) {
 export const Navigation: React.FC<NavigationProps> = ({ isCamouflage = false }) => {
   const { t } = useI18n();
   const { isUnlocked, isInitialized, lock } = useVault();
-  const { canInstall, isInstalled, isIosSafari, setInstallIdentity, triggerInstall } = usePwa();
-  const [installMenuOpen, setInstallMenuOpen] = useState(false);
-  const [manualInstallNote, setManualInstallNote] = useState(false);
+  const { canInstall, isInstalled, isIosSafari, triggerInstall } = usePwa();
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
 
   const navLinks: Array<{ to: string; label: string; icon: 'home' | 'help' | 'cases' | 'more' }> = [
     { to: '/', label: t('nav.home'), icon: 'home' },
@@ -53,20 +52,13 @@ export const Navigation: React.FC<NavigationProps> = ({ isCamouflage = false }) 
     { to: '/more', label: t('nav.more'), icon: 'more' },
   ];
 
-  const handleInstallPratikar = async () => {
-    setInstallIdentity('pratikar');
+  const handleInstallClick = async () => {
     if (canInstall) {
-      await triggerInstall();
-      setInstallMenuOpen(false);
+      await triggerInstall('notes');
+      setShowInstallGuide(false);
     } else {
-      setManualInstallNote(true);
+      setShowInstallGuide((prev) => !prev);
     }
-  };
-
-  const handleInstallNotes = () => {
-    setInstallIdentity('notes');
-    setInstallMenuOpen(false);
-    window.location.hash = '#/notes';
   };
 
   return (
@@ -83,24 +75,22 @@ export const Navigation: React.FC<NavigationProps> = ({ isCamouflage = false }) 
             </span>
           </div>
 
-          {/* Right side controls: Install + Lock + Quick Exit (~40px height, fits 360px cleanly) */}
+          {/* Right side controls: Install (Notes) [hidden when standalone] + Lock + Quick Exit */}
           <div className="relative flex flex-wrap items-center gap-1.5">
             {isInitialized && isUnlocked && (
               <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setManualInstallNote(false);
-                    setInstallMenuOpen((prev) => !prev);
-                  }}
-                  aria-expanded={installMenuOpen}
-                  className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-primary bg-background px-2.5 py-1.5 text-sm font-semibold text-primary hover:bg-primary-tint transition-colors"
-                >
-                  <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
-                  </svg>
-                  <span>{isInstalled ? t('pwa.installedStatus') : t('nav.installBtn')}</span>
-                </button>
+                {!isInstalled && (
+                  <button
+                    type="button"
+                    onClick={() => void handleInstallClick()}
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-primary bg-background px-2.5 py-1.5 text-sm font-semibold text-primary hover:bg-primary-tint transition-colors"
+                  >
+                    <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                    </svg>
+                    <span>{t('nav.installNotesBtn')}</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -119,40 +109,19 @@ export const Navigation: React.FC<NavigationProps> = ({ isCamouflage = false }) 
 
             <PanicButton className="min-h-[40px] px-2.5 py-1.5 text-sm" />
 
-            {installMenuOpen && isInitialized && isUnlocked && (
+            {showInstallGuide && isInitialized && isUnlocked && !isInstalled && (
               <div
                 role="dialog"
-                aria-label={t('nav.installBtn')}
+                aria-label={t('nav.installNotesBtn')}
                 className="absolute right-0 top-full mt-2 w-72 rounded-lg border border-border bg-card p-3 shadow-sm space-y-2 z-50"
               >
-                {isInstalled ? (
-                  <p className="text-base font-medium text-foreground">{t('pwa.installedStatus')}</p>
+                {isIosSafari ? (
+                  <div className="space-y-1.5 text-sm text-foreground">
+                    <p>{t('pwa.iosStepGuide')}</p>
+                    <p className="text-muted-foreground">{t('pwa.iosInstallInsideWarning')}</p>
+                  </div>
                 ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={handleInstallNotes}
-                      className="w-full min-h-[44px] rounded-lg border border-border bg-background px-3 py-2 text-left text-base font-semibold text-foreground hover:bg-surface"
-                    >
-                      {t('pwa.installAsNotes')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleInstallPratikar()}
-                      className="w-full min-h-[44px] rounded-lg bg-primary px-3 py-2 text-left text-base font-semibold text-primary-foreground hover:bg-primary-hover"
-                    >
-                      {t('pwa.installAsPratikar')}
-                    </button>
-                    {isIosSafari && (
-                      <div className="space-y-1 pt-1 text-sm text-muted-foreground">
-                        <p>{t('pwa.iosStepGuide')}</p>
-                        <p>{t('pwa.iosStorageWarning')}</p>
-                      </div>
-                    )}
-                    {manualInstallNote && !isIosSafari && (
-                      <p className="pt-1 text-sm text-muted-foreground">{t('pwa.manualInstallHint')}</p>
-                    )}
-                  </>
+                  <p className="text-sm text-foreground">{t('pwa.manualInstallHint')}</p>
                 )}
               </div>
             )}

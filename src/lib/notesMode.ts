@@ -12,37 +12,29 @@ export function isNotesModeActive(): boolean {
   }
 }
 
-export function applyDocumentBranding(notesMode: boolean): void {
+export function applyDocumentBranding(_notesMode?: boolean): void {
   if (typeof document === 'undefined') return;
-  document.documentElement.setAttribute('data-notes-mode', notesMode ? 'true' : 'false');
-  document.title = notesMode ? 'Notes' : 'Pratikar | प्रतिकार';
+  document.documentElement.setAttribute('data-notes-mode', _notesMode ? 'true' : 'false');
+  document.title = 'Notes';
 
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
-    themeMeta.setAttribute('content', notesMode ? '#FAF6EE' : '#1D4ED8');
+    themeMeta.setAttribute('content', '#FAF6EE');
   }
 
   const descMeta = document.querySelector('meta[name="description"]');
   if (descMeta) {
-    descMeta.setAttribute(
-      'content',
-      notesMode
-        ? 'Personal notes and checklists'
-        : 'Offline personal safety and removal request helper',
-    );
+    descMeta.setAttribute('content', 'Simple notes');
   }
 
   const iconLink = document.querySelector('link[rel="icon"]');
   if (iconLink) {
-    iconLink.setAttribute('href', notesMode ? 'icons/notes-favicon.svg' : 'favicon.svg');
+    iconLink.setAttribute('href', 'icons/notes-favicon.svg');
   }
 
   const appleLink = document.querySelector('link[rel="apple-touch-icon"]');
   if (appleLink) {
-    appleLink.setAttribute(
-      'href',
-      notesMode ? 'icons/notes-apple-touch-icon.png' : 'apple-touch-icon.png',
-    );
+    appleLink.setAttribute('href', 'icons/notes-apple-touch-icon.png');
   }
 }
 

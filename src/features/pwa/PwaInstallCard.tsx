@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useI18n } from '../../lib/i18n';
 import { useVault } from '../vault/VaultContext';
-import { usePwa, type InstallIdentity } from './PwaContext';
-import { Badge, Banner, Button, Card, CardContent, CardHeader, CardTitle, RadioGroup } from '../../components';
+import { usePwa } from './PwaContext';
+import { Badge, Banner, Button, Card, CardContent, CardHeader, CardTitle } from '../../components';
 
 export const PwaInstallCard: React.FC = () => {
   const { t } = useI18n();
@@ -13,8 +13,6 @@ export const PwaInstallCard: React.FC = () => {
     canInstall,
     isInstalled,
     isIosSafari,
-    installIdentity,
-    setInstallIdentity,
     triggerInstall,
     applyUpdate,
   } = usePwa();
@@ -66,19 +64,9 @@ export const PwaInstallCard: React.FC = () => {
         )}
 
         {!isInstalled && canInstall && (
-          <div className="space-y-3 rounded-lg border border-border bg-surface/40 p-3">
-            <RadioGroup
-              name="installIdentity"
-              label={t('pwa.installAsLabel')}
-              value={installIdentity}
-              onChange={(val) => setInstallIdentity(val as InstallIdentity)}
-              options={[
-                { value: 'pratikar', label: t('pwa.installAsPratikar') },
-                { value: 'notes', label: t('pwa.installAsNotes') },
-              ]}
-            />
-            <Button type="button" size="sm" fullWidth onClick={() => triggerInstall()}>
-              {t('pwa.installBtn')}
+          <div className="space-y-2 rounded-lg border border-border bg-surface/40 p-3">
+            <Button type="button" size="sm" fullWidth onClick={() => void triggerInstall()}>
+              {t('nav.installNotesBtn')}
             </Button>
           </div>
         )}

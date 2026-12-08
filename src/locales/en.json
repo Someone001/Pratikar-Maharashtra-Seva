@@ -19,7 +19,8 @@
     "lockVault": "Lock",
     "getHelp": "Get help",
     "more": "More",
-    "installBtn": "Install"
+    "installBtn": "Install",
+    "installNotesBtn": "Install (Notes)"
   },
   "onboarding": {
     "title": "Welcome to Pratikar",
@@ -405,9 +406,6 @@
     "updateSafeReady": "An update is ready. Your saved data is safe. Tap Update when locked.",
     "lockBeforeUpdate": "Please lock your private space before updating.",
     "applyUpdateBtn": "Apply update",
-    "installAsLabel": "Choose app name & icon before installing",
-    "installAsPratikar": "Install as Pratikar",
-    "installAsNotes": "Install as Notes (neutral)",
     "installBtn": "Install app",
     "iosTitle": "Install on iOS Safari",
     "iosStep1": "Tap the Share button in Safari's toolbar.",
@@ -417,7 +415,8 @@
     "installedStatus": "Installed",
     "notesLookHint": "Looks like a normal notes app on your phone",
     "iosStepGuide": "On iPhone or iPad, tap Share, then Add to Home Screen.",
-    "manualInstallHint": "To install, open your browser menu and choose Add to Home screen."
+    "manualInstallHint": "To install, open your browser menu and choose Add to Home screen.",
+    "iosInstallInsideWarning": "On iPhone, install the app first, then create your passwords inside the installed app."
   },
   "home": {
     "title": "You are safe here",

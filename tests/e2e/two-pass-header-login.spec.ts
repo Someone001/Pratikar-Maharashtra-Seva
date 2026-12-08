@@ -18,19 +18,13 @@ test.describe('Neutral Login, Two Passwords, 3-Button Header & Phone Lock', () =
     await page.getByLabel('Notes password').fill('NotesPass456!');
     await page.getByRole('button', { name: 'Save passwords' }).click();
 
-    // 2. Real app opens -> 3 header buttons (Install, Lock, Quick Exit) and NO footer install buttons
+    // 2. Real app opens -> 3 header buttons (Install (Notes), Lock, Quick Exit) and NO footer install buttons
     await expect(page.getByText('You are safe here')).toBeVisible({ timeout: 15000 });
     const header = page.locator('header');
-    await expect(header.getByRole('button', { name: /Install/i })).toBeVisible();
+    await expect(header.getByRole('button', { name: 'Install (Notes)' })).toBeVisible();
     await expect(header.getByRole('button', { name: /Lock/i })).toBeVisible();
     await expect(header.getByRole('button', { name: /Quick Exit/i })).toBeVisible();
     await expect(page.locator('footer').getByRole('button', { name: /Install/i })).not.toBeVisible();
-
-    // Install menu shows both options
-    await header.getByRole('button', { name: 'Install', exact: true }).click();
-    await expect(page.getByRole('button', { name: /Install as Notes/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Install as Pratikar' })).toBeVisible();
-    await header.getByRole('button', { name: 'Install', exact: true }).click();
 
     // Verify localStorage, sessionStorage, cookies contain no unlocked flag or key material
     const storageCheck = await page.evaluate(() => ({

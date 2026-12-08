@@ -19,7 +19,8 @@
     "lockVault": "लॉक",
     "getHelp": "मदत घ्या",
     "more": "अधिक",
-    "installBtn": "इन्स्टॉल"
+    "installBtn": "इन्स्टॉल",
+    "installNotesBtn": "इन्स्टॉल (नोट्स)"
   },
   "onboarding": {
     "title": "प्रतिकार मध्ये आपले स्वागत आहे",
@@ -405,9 +406,6 @@
     "updateSafeReady": "नवीन अपडेट तयार आहे. तुमचा डेटा सुरक्षित आहे. लॉक असताना अपडेट करा.",
     "lockBeforeUpdate": "अपडेट करण्यापूर्वी कृपया खाजगी जागा लॉक करा.",
     "applyUpdateBtn": "अपडेट लागू करा",
-    "installAsLabel": "इंस्टॉल करण्यापूर्वी ॲपचे नाव आणि आयकॉन निवडा",
-    "installAsPratikar": "Pratikar म्हणून इंस्टॉल करा",
-    "installAsNotes": "Notes म्हणून इंस्टॉल करा (साधे)",
     "installBtn": "ॲप इंस्टॉल करा",
     "iosTitle": "iOS Safari वर इंस्टॉल करा",
     "iosStep1": "Safari च्या टूलबारमधील Share बटणावर टॅप करा.",
@@ -417,7 +415,8 @@
     "installedStatus": "इन्स्टॉल झाले",
     "notesLookHint": "हे तुमच्या फोनवर साध्या नोट्स ॲपसारखे दिसते",
     "iosStepGuide": "आयफोन किंवा आयपॅडवर Share दाबा, नंतर Add to Home Screen निवडा.",
-    "manualInstallHint": "इन्स्टॉल करण्यासाठी ब्राउझर मेन्यू उघडा आणि Add to Home screen निवडा."
+    "manualInstallHint": "इन्स्टॉल करण्यासाठी ब्राउझर मेन्यू उघडा आणि Add to Home screen निवडा.",
+    "iosInstallInsideWarning": "आयफोनवर आधी ॲप इन्स्टॉल करा, नंतर इन्स्टॉल केलेल्या ॲपमध्ये तुमचे पासवर्ड तयार करा."
   },
   "home": {
     "title": "तुम्ही येथे सुरक्षित आहात",

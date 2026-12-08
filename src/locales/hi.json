@@ -19,7 +19,8 @@
     "lockVault": "लॉक",
     "getHelp": "मदद पाएं",
     "more": "अधिक",
-    "installBtn": "इंस्टॉल"
+    "installBtn": "इंस्टॉल",
+    "installNotesBtn": "इंस्टॉल (नोट्स)"
   },
   "onboarding": {
     "title": "प्रतिकार में आपका स्वागत है",
@@ -405,9 +406,6 @@
     "updateSafeReady": "नया अपडेट तैयार है। आपका डेटा सुरक्षित है। लॉक होने पर अपडेट करें।",
     "lockBeforeUpdate": "अपडेट करने से पहले कृपया निजी जगह लॉक करें।",
     "applyUpdateBtn": "अपडेट लागू करें",
-    "installAsLabel": "इंस्टॉल करने से पहले ऐप का नाम और आइकन चुनें",
-    "installAsPratikar": "Pratikar के रूप में इंस्टॉल करें",
-    "installAsNotes": "Notes के रूप में इंस्टॉल करें (साधारण)",
     "installBtn": "ऐप इंस्टॉल करें",
     "iosTitle": "iOS Safari पर इंस्टॉल करें",
     "iosStep1": "Safari के टूलबार में Share बटन पर टैप करें।",
@@ -417,7 +415,8 @@
     "installedStatus": "इंस्टॉल हो गया",
     "notesLookHint": "यह आपके फोन पर सामान्य नोट्स ऐप जैसा दिखता है",
     "iosStepGuide": "आईफोन या आईपैड पर Share दबाएं, फिर Add to Home Screen चुनें।",
-    "manualInstallHint": "इंस्टॉल करने के लिए ब्राउज़र मेन्यू खोलें और Add to Home screen चुनें।"
+    "manualInstallHint": "इंस्टॉल करने के लिए ब्राउज़र मेन्यू खोलें और Add to Home screen चुनें।",
+    "iosInstallInsideWarning": "आईफोन पर पहले ऐप इंस्टॉल करें, फिर इंस्टॉल किए गए ऐप के अंदर अपने पासवर्ड बनाएं।"
   },
   "home": {
     "title": "आप यहाँ सुरक्षित हैं",

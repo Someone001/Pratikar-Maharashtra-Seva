@@ -22,24 +22,6 @@ export interface PwaContextType {
 
 const PwaContext = createContext<PwaContextType | null>(null);
 
-function swapManifestLink(identity: InstallIdentity): void {
-  if (typeof document === 'undefined') return;
-  const base = import.meta.env.BASE_URL || '/';
-  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-  const targetHref =
-    identity === 'notes'
-      ? `${normalizedBase}manifest-notes.webmanifest`
-      : `${normalizedBase}manifest.webmanifest`;
-
-  let link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
-  if (!link) {
-    link = document.createElement('link');
-    link.rel = 'manifest';
-    document.head.appendChild(link);
-  }
-  link.href = targetHref;
-}
-
 function detectStandalone(): boolean {
   if (typeof window === 'undefined') return false;
   const nav = window.navigator as Navigator & { standalone?: boolean };
@@ -62,7 +44,7 @@ export const PwaProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [canInstall, setCanInstall] = useState(false);
   const [isInstalled, setIsInstalled] = useState<boolean>(() => detectStandalone());
   const [isIosSafari] = useState<boolean>(() => detectIosSafari());
-  const [installIdentity, setInstallIdentityState] = useState<InstallIdentity>('pratikar');
+  const [installIdentity, setInstallIdentityState] = useState<InstallIdentity>('notes');
 
   const deferredPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
 
@@ -112,30 +94,22 @@ export const PwaProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setInstallIdentity = useCallback((identity: InstallIdentity) => {
     setInstallIdentityState(identity);
-    swapManifestLink(identity);
   }, []);
 
-  const triggerInstall = useCallback(
-    async (identity?: InstallIdentity): Promise<boolean> => {
-      const chosen = identity ?? installIdentity;
-      setInstallIdentityState(chosen);
-      swapManifestLink(chosen);
+  const triggerInstall = useCallback(async (): Promise<boolean> => {
+    const promptEvent = deferredPromptRef.current;
+    if (!promptEvent) return false;
 
-      const promptEvent = deferredPromptRef.current;
-      if (!promptEvent) return false;
-
-      await promptEvent.prompt();
-      const choice = await promptEvent.userChoice;
-      if (choice.outcome === 'accepted') {
-        deferredPromptRef.current = null;
-        setCanInstall(false);
-        setIsInstalled(true);
-        return true;
-      }
-      return false;
-    },
-    [installIdentity],
-  );
+    await promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    if (choice.outcome === 'accepted') {
+      deferredPromptRef.current = null;
+      setCanInstall(false);
+      setIsInstalled(true);
+      return true;
+    }
+    return false;
+  }, []);
 
   const applyUpdate = useCallback(
     async (isVaultUnlocked: boolean): Promise<'applied' | 'locked_required'> => {
