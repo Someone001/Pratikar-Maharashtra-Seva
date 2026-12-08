@@ -2,12 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../lib/i18n';
 import {
   capturePhotoFrame,
-  requestDeviceLocation,
   startMediaCapture,
   type ActiveRecordingController,
 } from '../../lib/capture';
 import { getCaptureInboxCount } from '../../lib/storage';
-import type { CaptureLocation } from '../../types';
 import { Banner, Button, Card, CardContent, CardHeader, CardTitle } from '../../components';
 
 export const QuickCapturePanel: React.FC = () => {
@@ -19,11 +17,6 @@ export const QuickCapturePanel: React.FC = () => {
   const [isBusy, setIsBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Per-recording optional location toggle (OFF by default)
-  const [includeLocation, setIncludeLocation] = useState(false);
-  const [pendingLocation, setPendingLocation] = useState<CaptureLocation | undefined>(undefined);
-  const [locationStatus, setLocationStatus] = useState<string | null>(null);
 
   const controllerRef = useRef<ActiveRecordingController | null>(null);
 
@@ -62,27 +55,6 @@ export const QuickCapturePanel: React.FC = () => {
     };
   }, []);
 
-  const handleToggleLocation = async (checked: boolean) => {
-    setIncludeLocation(checked);
-    setLocationStatus(null);
-    setErrorMessage(null);
-
-    if (!checked) {
-      setPendingLocation(undefined);
-      return;
-    }
-
-    try {
-      const loc = await requestDeviceLocation();
-      setPendingLocation(loc);
-      setLocationStatus(t('capture.locationReady'));
-    } catch (err) {
-      setIncludeLocation(false);
-      setPendingLocation(undefined);
-      setErrorMessage(err instanceof Error ? err.message : t('capture.locationDenied'));
-    }
-  };
-
   const handleStartRecording = async (mode: 'audio' | 'video') => {
     if (activeMode || isBusy) return;
     setErrorMessage(null);
@@ -93,7 +65,6 @@ export const QuickCapturePanel: React.FC = () => {
     try {
       const controller = await startMediaCapture({
         mode,
-        location: includeLocation ? pendingLocation : undefined,
         onChunkSaved: (count) => setChunkCount(count),
         onError: (err) => setErrorMessage(err.message),
       });
@@ -133,9 +104,7 @@ export const QuickCapturePanel: React.FC = () => {
     setStatusMessage(null);
 
     try {
-      await capturePhotoFrame({
-        location: includeLocation ? pendingLocation : undefined,
-      });
+      await capturePhotoFrame({});
       setStatusMessage(t('capture.savedToInbox'));
       await refreshCount();
     } catch (err) {
@@ -219,26 +188,6 @@ export const QuickCapturePanel: React.FC = () => {
             </Button>
           </div>
         )}
-
-        {/* Per-recording optional location toggle (OFF by default) */}
-        <div className="rounded-lg border border-border bg-surface/40 p-2.5 space-y-1">
-          <label className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
-            <input
-              type="checkbox"
-              checked={includeLocation}
-              disabled={Boolean(activeMode)}
-              onChange={(e) => handleToggleLocation(e.target.checked)}
-              className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
-            />
-            <span>{t('capture.locationToggle')}</span>
-          </label>
-          <p className="text-[11px] text-muted-foreground pl-6">{t('capture.locationNote')}</p>
-          {locationStatus && (
-            <p className="text-[11px] text-success pl-6" role="status">
-              {locationStatus}
-            </p>
-          )}
-        </div>
 
         {/* Device behavior & storage warnings */}
         <ul className="space-y-1 text-[11px] text-muted-foreground list-disc pl-4">

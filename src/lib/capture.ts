@@ -79,33 +79,6 @@ export function stopMediaStream(stream: MediaStream | null): void {
   }
 }
 
-export async function requestDeviceLocation(timeoutMs = 8000): Promise<CaptureLocation> {
-  if (typeof navigator === 'undefined' || !navigator.geolocation) {
-    throw new Error('Geolocation is not supported on this device.');
-  }
-
-  return new Promise<CaptureLocation>((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        resolve({
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          accuracy: pos.coords.accuracy,
-          timestamp: pos.timestamp,
-        });
-      },
-      (err) => {
-        reject(new Error(err.message || 'Location permission denied.'));
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: timeoutMs,
-        maximumAge: 0,
-      },
-    );
-  });
-}
-
 export async function requestMediaStream(mode: 'audio' | 'video' | 'photo'): Promise<MediaStream> {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
     throw new Error('Media capture is not supported in this browser.');

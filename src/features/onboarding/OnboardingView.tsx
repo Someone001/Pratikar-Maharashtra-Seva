@@ -17,7 +17,6 @@ import {
 } from '../../components';
 import { evaluatePassphraseStrength } from '../../lib/passphrase';
 import {
-  requestDeviceLocation,
   requestMediaStream,
   requestPersistentStorage,
   stopMediaStream,
@@ -41,7 +40,6 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
     | 'vault_setup'
   >('disclaimer');
   const [mediaPermStatus, setMediaPermStatus] = useState<string | null>(null);
-  const [locationPermStatus, setLocationPermStatus] = useState<string | null>(null);
   const [passphrase, setPassphrase] = useState('');
   const [confirmPassphrase, setConfirmPassphrase] = useState('');
   const [enableAlternate, setEnableAlternate] = useState(false);
@@ -493,34 +491,6 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
               )}
             </div>
 
-            <div className="space-y-2 rounded-xl border border-border bg-surface/40 p-4">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-sm font-medium text-foreground">
-                  {t('capture.onboardingLocationLabel')}
-                </span>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={async () => {
-                    try {
-                      await requestDeviceLocation();
-                      setLocationPermStatus(t('capture.onboardingLocationGranted'));
-                    } catch {
-                      setLocationPermStatus(t('capture.onboardingPermDenied'));
-                    }
-                  }}
-                >
-                  {t('capture.onboardingLocationBtn')}
-                </Button>
-              </div>
-              <p className="text-[11px] text-muted-foreground">{t('capture.locationNote')}</p>
-              {locationPermStatus && (
-                <p className="text-xs text-muted-foreground" role="status">
-                  {locationPermStatus}
-                </p>
-              )}
-            </div>
           </CardContent>
 
           <CardFooter className="flex justify-between">
