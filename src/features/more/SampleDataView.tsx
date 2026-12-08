@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useI18n } from '../../lib/i18n';
 import { useVault } from '../vault/VaultContext';
-import { loadDemoCase } from '../../lib/storage';
+import { loadDemoCase, removeDemoCase } from '../../lib/storage';
 import { PrivateSpacePrompt } from '../vault/PrivateSpacePrompt';
 import { Button, Card, CardContent, CardHeader, CardTitle } from '../../components';
 
@@ -39,12 +39,12 @@ export const SampleDataView: React.FC = () => {
         <span>{t('common.back')}</span>
       </Button>
 
-      <Card className="border-border shadow-md">
+      <Card className="border-border">
         <CardHeader>
-          <CardTitle className="text-xl font-bold">{t('sample.title')}</CardTitle>
+          <CardTitle className="text-xl font-semibold">{t('sample.title')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">{t('sample.body')}</p>
+          <p className="text-base text-muted-foreground">{t('sample.body')}</p>
           <Button
             type="button"
             size="lg"
@@ -53,9 +53,23 @@ export const SampleDataView: React.FC = () => {
             isLoading={isLoading}
             onClick={() => handleLoad(isInitialized ? activeKey : null)}
           >
-            <span aria-hidden="true">✨</span>
-            <span>{t('sample.loadBtn')}</span>
+            <span>Try with sample data</span>
           </Button>
+          {isInitialized && activeKey && (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              fullWidth
+              className="min-h-[48px]"
+              onClick={async () => {
+                await removeDemoCase(activeKey);
+                navigate('/cases');
+              }}
+            >
+              <span>Erase sample data</span>
+            </Button>
+          )}
         </CardContent>
       </Card>
 

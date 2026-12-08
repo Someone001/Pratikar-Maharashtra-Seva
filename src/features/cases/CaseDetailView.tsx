@@ -610,7 +610,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({ caseRecord, onBa
             </div>
           </div>
 
-          <Banner variant="info" title="Absolute Zero Image Storage Policy">
+          <Banner variant="info" title="No Intimate Image Storage Policy">
             Pratikar strictly refuses to store, process, or transmit intimate images. Only cryptographic hashes, URLs, dates, and textual descriptions are preserved.
           </Banner>
 

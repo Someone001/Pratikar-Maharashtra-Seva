@@ -60,6 +60,7 @@ test.describe('Bug Regression Suite (Playwright)', () => {
     await page.getByLabel('Reporting Mode').selectOption('self');
     await page.getByLabel('Being threatened with sharing / sextortion / blackmail').check();
     await page.getByRole('button', { name: 'Save Case' }).click();
+    await expect(page.getByText(/A4 Print Case/i).first()).toBeVisible();
 
     // Add evidence with long URL and Marathi/Hindi text
     await page.evaluate(() => {

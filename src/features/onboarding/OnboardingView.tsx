@@ -692,7 +692,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
           </div>
 
           <div className="rounded-lg bg-surface p-3 border border-border">
-            <h4 className="font-bold text-foreground mb-1">3. Absolute Zero Image Storage Policy</h4>
+            <h4 className="font-bold text-foreground mb-1">3. No Intimate Image Storage Policy</h4>
             <p className="text-muted-foreground text-xs">
               Pratikar strictly refuses to store intimate media files. The file hasher reads screenshots in memory, computes a digital SHA-256 fingerprint, and immediately purges the file from RAM.
             </p>

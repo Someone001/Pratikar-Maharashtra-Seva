@@ -176,7 +176,7 @@ export const EvidenceLedgerView: React.FC<EvidenceLedgerViewProps> = ({ activeCa
       </div>
 
       {/* Strict Privacy Banner */}
-      <Banner variant="danger" title="Absolute Zero Image Storage Policy">
+      <Banner variant="danger" title="No Intimate Image Storage Policy">
         {t('evidence.warningBanner')}
       </Banner>
 

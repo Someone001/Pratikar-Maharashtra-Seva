@@ -445,22 +445,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   variant="outline"
                   onClick={async () => {
                     await loadDemoCase(activeKey);
-                    setDemoStatus('Sample case loaded.');
+                    setDemoStatus('Fake sample data loaded for demo.');
                     onNavigateHome?.();
                   }}
                 >
-                  <span aria-hidden="true">✨</span>
-                  <span>{t('sample.loadBtn')}</span>
+                  <span>Try with sample data</span>
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
                   onClick={async () => {
                     await removeDemoCase(activeKey);
-                    setDemoStatus('Sample case removed.');
+                    setDemoStatus('Sample data erased.');
                   }}
                 >
-                  <span>Remove sample data</span>
+                  <span>Erase sample data</span>
                 </Button>
                 {demoStatus && <p className="text-base text-primary w-full">{demoStatus}</p>}
               </div>
