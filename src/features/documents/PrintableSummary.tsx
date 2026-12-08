@@ -12,7 +12,7 @@ import {
 } from '../../lib/storage';
 import { verifyEvidenceChain } from '../../lib/hashchain';
 import type { CaseRecord, EvidenceEntry, LinkRecord, ReportRecord } from '../../types';
-import { Button, Card, Badge, Banner } from '../../components';
+import { Button, Card, Badge, Banner, LineIcon } from '../../components';
 
 export interface PrintableSummaryProps {
   activeCase: CaseRecord | null;
@@ -126,7 +126,7 @@ export const PrintableSummary: React.FC<PrintableSummaryProps> = ({ activeCase }
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button onClick={handlePrint} leftIcon={<span>🖨️</span>}>
+          <Button onClick={handlePrint} leftIcon={<LineIcon name="printer" className="h-4 w-4 shrink-0" />}>
             {t('documents.printBtn')}
           </Button>
 

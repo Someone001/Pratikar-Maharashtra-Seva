@@ -23,6 +23,7 @@ import planStepsData from '../../data/plan-steps.json';
 import {
   Button,
   Card,
+  LineIcon,
   CardHeader,
   CardTitle,
   CardDescription,
@@ -474,7 +475,7 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({ caseRecord, onBa
                 const minutesRemaining = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
 
                 return (
-                  <Card key={rep.id} className="border-border shadow-sm space-y-4 p-5">
+                  <Card key={rep.id} className="space-y-4 p-5">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/40 pb-3">
                       <div>
                         <div className="flex items-center gap-2">
@@ -581,8 +582,8 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({ caseRecord, onBa
                         ))}
                       </div>
 
-                      <Button variant="ghost" size="sm" onClick={() => handleDownloadIcs(rep)}>
-                        📅 Download .ICS Reminder
+                      <Button variant="ghost" size="sm" onClick={() => handleDownloadIcs(rep)} leftIcon={<LineIcon name="calendar" className="h-4 w-4 shrink-0" />}>
+                        Download .ICS Reminder
                       </Button>
                     </div>
                   </Card>
@@ -681,8 +682,8 @@ export const CaseDetailView: React.FC<CaseDetailViewProps> = ({ caseRecord, onBa
                 onChange={(e) => setRedactPersonalDetails(e.target.checked)}
               />
 
-              <Button size="sm" onClick={() => window.print()}>
-                🖨️ Print / Save as PDF
+              <Button size="sm" onClick={() => window.print()} leftIcon={<LineIcon name="printer" className="h-4 w-4 shrink-0" />}>
+                Print / Save as PDF
               </Button>
             </div>
           </div>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useI18n } from '../../lib/i18n';
-import { Banner, Button, Card, CardContent, CardHeader, CardTitle, SafeExternalLink } from '../../components';
+import { Banner, Button, Card, CardContent, CardHeader, CardTitle, LineIcon, SafeExternalLink } from '../../components';
 
 export interface GuidedPathViewProps {
   onStartTakedown: () => void;
@@ -32,7 +32,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
 
       {/* Step 1: What is happening? (4 choices) */}
       {step === 'situation' && (
-        <Card className="border-border shadow-md">
+        <Card>
           <CardHeader>
             <CardTitle className="text-xl font-bold">{t('guided.situationTitle')}</CardTitle>
           </CardHeader>
@@ -45,7 +45,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
               className="min-h-[52px] justify-start gap-3 px-4 text-base"
               onClick={() => setStep('age')}
             >
-              <span aria-hidden="true">⚠️</span>
+              <LineIcon name="alert" />
               <span>{t('guided.choiceThreat')}</span>
             </Button>
             <Button
@@ -56,7 +56,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
               className="min-h-[52px] justify-start gap-3 px-4 text-base"
               onClick={() => setStep('age')}
             >
-              <span aria-hidden="true">🌐</span>
+              <LineIcon name="globe" />
               <span>{t('guided.choiceOnline')}</span>
             </Button>
             <Button
@@ -67,7 +67,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
               className="min-h-[52px] justify-start gap-3 px-4 text-base"
               onClick={() => setStep('age')}
             >
-              <span aria-hidden="true">🖼️</span>
+              <LineIcon name="image" />
               <span>{t('guided.choiceFake')}</span>
             </Button>
             <Button
@@ -78,7 +78,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
               className="min-h-[52px] justify-start gap-3 px-4 text-base"
               onClick={() => setStep('age')}
             >
-              <span aria-hidden="true">❓</span>
+              <LineIcon name="shield" />
               <span>{t('guided.choiceUnsure')}</span>
             </Button>
           </CardContent>
@@ -87,7 +87,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
 
       {/* Step 2: Age check */}
       {step === 'age' && (
-        <Card className="border-border shadow-md">
+        <Card>
           <CardHeader>
             <CardTitle className="text-xl font-bold">{t('guided.ageTitle')}</CardTitle>
           </CardHeader>
@@ -101,7 +101,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
                 className="min-h-[52px] justify-start gap-3 px-4 text-base"
                 onClick={() => setStep('action')}
               >
-                <span aria-hidden="true">🧑</span>
+                <LineIcon name="user" />
                 <span>{t('guided.ageAdultBtn')}</span>
               </Button>
               <Button
@@ -112,7 +112,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
                 className="min-h-[52px] justify-start gap-3 px-4 text-base"
                 onClick={() => setStep('minor')}
               >
-                <span aria-hidden="true">🧒</span>
+                <LineIcon name="users" />
                 <span>{t('guided.ageMinorBtn')}</span>
               </Button>
             </div>
@@ -131,7 +131,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
 
       {/* Under-18 calm screen */}
       {step === 'minor' && (
-        <Card className="border-warning/60 shadow-md">
+        <Card className="border-warning-border">
           <CardHeader>
             <CardTitle className="text-xl font-bold">{t('guided.minorTitle')}</CardTitle>
           </CardHeader>
@@ -142,14 +142,20 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
                 href="tel:1098"
                 className="flex min-h-[52px] items-center justify-between rounded-lg bg-primary px-4 py-3 text-base font-bold text-primary-foreground"
               >
-                <span>📞 {t('onboarding.minorCall1098')}</span>
+                <span className="flex items-center gap-2">
+                  <LineIcon name="phone" />
+                  <span>{t('onboarding.minorCall1098')}</span>
+                </span>
                 <span>1098</span>
               </a>
               <SafeExternalLink
                 href="https://cybercrime.gov.in"
-                className="flex min-h-[52px] items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 text-base font-semibold text-foreground hover:bg-surface/80"
+                className="flex min-h-[52px] items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 text-base font-bold text-foreground hover:bg-surface/80"
               >
-                <span>🌐 {t('onboarding.minorVisitNcrp')}</span>
+                <span className="flex items-center gap-2">
+                  <LineIcon name="globe" />
+                  <span>{t('onboarding.minorVisitNcrp')}</span>
+                </span>
                 <span className="text-primary underline">cybercrime.gov.in</span>
               </SafeExternalLink>
             </div>
@@ -168,7 +174,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
 
       {/* Step 3: First actionable step */}
       {step === 'action' && (
-        <Card className="border-primary/30 shadow-md">
+        <Card className="border-primary-border">
           <CardHeader>
             <CardTitle className="text-xl font-bold">{t('guided.actionTitle')}</CardTitle>
           </CardHeader>
@@ -191,7 +197,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
                 className="min-h-[52px] gap-2 text-base"
                 onClick={onStartTakedown}
               >
-                <span aria-hidden="true">✉️</span>
+                <LineIcon name="file" />
                 <span>{t('guided.startTakedownBtn')}</span>
               </Button>
               <Button
@@ -202,7 +208,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
                 className="min-h-[52px] gap-2 text-base"
                 onClick={onOpenCapture}
               >
-                <span aria-hidden="true">🎙️</span>
+                <LineIcon name="mic" />
                 <span>{t('guided.saveEvidenceBtn')}</span>
               </Button>
             </div>

@@ -40,7 +40,7 @@ export const MoreView: React.FC = () => {
   return (
     <div className="mx-auto max-w-xl space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">{t('more.title')}</h1>
+        <h1 className="text-2xl font-bold text-strong">{t('more.title')}</h1>
         <p className="text-base text-muted-foreground">{t('more.subtitle')}</p>
       </div>
 
@@ -68,8 +68,8 @@ export const MoreView: React.FC = () => {
         ))}
       </div>
 
-      <details className="rounded-lg border border-border bg-surface p-4 text-base text-muted-foreground">
-        <summary className="cursor-pointer font-semibold text-foreground">
+      <details className="rounded-card border border-border bg-card p-4 shadow-card text-base text-muted-foreground">
+        <summary className="cursor-pointer font-bold text-strong">
           {t('about.title')}
         </summary>
         <div className="mt-3 space-y-2.5 leading-relaxed text-base">

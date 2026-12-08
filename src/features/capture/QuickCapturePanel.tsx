@@ -115,7 +115,7 @@ export const QuickCapturePanel: React.FC = () => {
   };
 
   return (
-    <Card className="border-border/80 bg-card/90 shadow-md">
+    <Card>
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-base font-bold">{t('capture.title')}</CardTitle>

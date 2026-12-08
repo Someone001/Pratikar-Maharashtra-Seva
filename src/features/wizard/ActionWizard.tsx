@@ -8,6 +8,7 @@ import { generate24HourComplaint } from '../../lib/templates';
 import {
   Banner,
   Button,
+  LineIcon,
   Card,
   CardContent,
   CardHeader,
@@ -153,7 +154,7 @@ export const ActionWizard: React.FC<ActionWizardProps> = ({
 
       {/* Step 1: Link & Auto-Detected App */}
       {step === 0 && (
-        <Card className="border-border shadow-md">
+        <Card>
           <CardHeader>
             <CardTitle className="text-xl font-bold">{t('wizard.stepLinkTitle')}</CardTitle>
           </CardHeader>
@@ -187,7 +188,7 @@ export const ActionWizard: React.FC<ActionWizardProps> = ({
 
       {/* Step 2: Confirm & Copy / Send */}
       {step === 1 && (
-        <Card className="border-border shadow-md">
+        <Card>
           <CardHeader>
             <CardTitle className="text-xl font-bold">{t('wizard.stepReviewTitle')}</CardTitle>
           </CardHeader>
@@ -202,7 +203,7 @@ export const ActionWizard: React.FC<ActionWizardProps> = ({
               className="min-h-[52px] text-base"
               onClick={handleCopyAndFinish}
             >
-              <span aria-hidden="true">📋</span>
+              <LineIcon name="clipboard" />
               <span>{t('wizard.copyNoticeBtn')}</span>
             </Button>
             <Button
@@ -220,7 +221,7 @@ export const ActionWizard: React.FC<ActionWizardProps> = ({
 
       {/* Step 3: Done Screen */}
       {step === 2 && (
-        <Card className="border-primary/30 shadow-md">
+        <Card className="border-primary-border">
           <CardHeader>
             <CardTitle className="text-xl font-bold">{t('wizard.doneTitle')}</CardTitle>
           </CardHeader>
@@ -239,7 +240,7 @@ export const ActionWizard: React.FC<ActionWizardProps> = ({
                 else window.location.hash = '#/reports';
               }}
             >
-              <span aria-hidden="true">⏱️</span>
+              <LineIcon name="alert" />
               <span>{t('wizard.notRemovedNextBtn')}</span>
             </Button>
 
@@ -252,7 +253,7 @@ export const ActionWizard: React.FC<ActionWizardProps> = ({
                 window.location.hash = '#/';
               }}
             >
-              <span aria-hidden="true">🏠</span>
+              <LineIcon name="home" />
               <span>{t('nav.home')}</span>
             </Button>
           </CardContent>

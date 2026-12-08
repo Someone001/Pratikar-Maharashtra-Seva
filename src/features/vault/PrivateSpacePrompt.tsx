@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useI18n } from '../../lib/i18n';
 import { useVault } from './VaultContext';
-import { Button, Dialog, Field } from '../../components';
+import { Button, Dialog, Field, LineIcon } from '../../components';
 
 export interface PrivateSpacePromptProps {
   isOpen: boolean;
@@ -91,7 +91,7 @@ export const PrivateSpacePrompt: React.FC<PrivateSpacePromptProps> = ({
               setError(null);
             }}
           >
-            <span aria-hidden="true">🔢</span>
+            <LineIcon name="lock" />
             <span>{t('privateSpace.pinTab')}</span>
           </Button>
           <Button
@@ -104,7 +104,7 @@ export const PrivateSpacePrompt: React.FC<PrivateSpacePromptProps> = ({
               setError(null);
             }}
           >
-            <span aria-hidden="true">🔑</span>
+            <LineIcon name="key" />
             <span>{t('privateSpace.passTab')}</span>
           </Button>
         </div>
@@ -131,7 +131,7 @@ export const PrivateSpacePrompt: React.FC<PrivateSpacePromptProps> = ({
             <span>{t('common.cancel')}</span>
           </Button>
           <Button type="submit" className="min-h-[48px]" isLoading={isSaving}>
-            <span aria-hidden="true">🔒</span>
+            <LineIcon name="lock" />
             <span>{t('privateSpace.saveBtn')}</span>
           </Button>
         </div>

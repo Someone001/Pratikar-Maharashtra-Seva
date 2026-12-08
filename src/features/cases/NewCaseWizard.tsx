@@ -21,6 +21,7 @@ import {
   Stepper,
   Banner,
   Dialog,
+  LineIcon,
 } from '../../components';
 
 const DRAFT_STORAGE_KEY = 'pratikar_new_case_draft_v1';
@@ -271,7 +272,7 @@ export const NewCaseWizard: React.FC<NewCaseWizardProps> = ({ onCaseCreated, onC
         onSelectStep={(idx) => setCurrentStep(idx)}
       />
 
-      <Card className="border-border shadow-md">
+      <Card>
         {/* STEP 1: Who is using this */}
         {currentStep === 0 && (
           <>
@@ -304,7 +305,10 @@ export const NewCaseWizard: React.FC<NewCaseWizardProps> = ({ onCaseCreated, onC
                         : 'border-border bg-surface text-foreground hover:bg-surface/80'
                     }`}
                   >
-                    <div className="font-bold text-sm">👤 I am the affected person</div>
+                    <div className="font-bold text-sm flex items-center gap-2">
+                      <LineIcon name="user" className="h-4 w-4 shrink-0" />
+                      <span>I am the affected person</span>
+                    </div>
                     <p className="text-xs text-muted-foreground pt-1 font-normal">
                       Documenting my own incident for 24-hour takedown and evidence preservation.
                     </p>
@@ -319,7 +323,10 @@ export const NewCaseWizard: React.FC<NewCaseWizardProps> = ({ onCaseCreated, onC
                         : 'border-border bg-surface text-foreground hover:bg-surface/80'
                     }`}
                   >
-                    <div className="font-bold text-sm">🤝 I am helping someone else</div>
+                    <div className="font-bold text-sm flex items-center gap-2">
+                      <LineIcon name="users" className="h-4 w-4 shrink-0" />
+                      <span>I am helping someone else</span>
+                    </div>
                     <p className="text-xs text-muted-foreground pt-1 font-normal">
                       Friend, family member, volunteer, or advocate filing on their behalf.
                     </p>
@@ -446,8 +453,9 @@ export const NewCaseWizard: React.FC<NewCaseWizardProps> = ({ onCaseCreated, onC
                   size="sm"
                   onClick={() => setIsLinkHelpOpen(true)}
                   className="text-xs text-primary"
+                  leftIcon={<LineIcon name="search" className="h-4 w-4 shrink-0" />}
                 >
-                  🔍 How to find links
+                  How to find links
                 </Button>
               </div>
               <CardDescription>

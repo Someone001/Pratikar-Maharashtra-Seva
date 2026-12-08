@@ -36,6 +36,7 @@ import {
   Dialog,
   Banner,
   HoldToDeleteButton,
+  LineIcon,
 } from '../../components';
 
 export interface SettingsViewProps {
@@ -363,7 +364,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             className="min-h-[52px] justify-start gap-3 text-base"
             onClick={() => setIsBackupOpen(true)}
           >
-            <span aria-hidden="true">💾</span>
+            <LineIcon name="save" />
             <span>{t('settings.backupBtn')}</span>
           </Button>
 
@@ -393,7 +394,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       <details
         open={showAdvanced}
         onToggle={(e) => setShowAdvanced(e.currentTarget.open)}
-        className="rounded-xl border border-border bg-card p-4"
+        className="rounded-card border border-border bg-card p-4 shadow-card"
       >
         <summary className="cursor-pointer text-base font-bold text-foreground">
           {t('settings.advancedTitle')}
@@ -442,7 +443,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {isInitialized && activeSlotIndex === 0 && (
               <div className="flex flex-wrap gap-2 pt-2">
                 <Button type="button" variant="outline" onClick={() => setIsChangePassOpen(true)}>
-                  <span aria-hidden="true">🔑</span>
+                  <LineIcon name="key" />
                   <span>{t('settings.changePassBtn')}</span>
                 </Button>
               </div>

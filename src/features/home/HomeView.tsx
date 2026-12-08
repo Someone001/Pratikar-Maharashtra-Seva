@@ -11,7 +11,8 @@ import {
 import { formatLastBackupLabel, shouldShowBackupReminder } from '../../lib/backupReminder';
 import type { CaseRecord } from '../../types';
 import { PrivateSpacePrompt } from '../vault/PrivateSpacePrompt';
-import { Button, Card, CardContent } from '../../components';
+import { usePwa } from '../pwa/PwaContext';
+import { Button, Card, CardContent, ShieldLogo } from '../../components';
 
 export interface HomeViewProps {
   onSelectCase: (c: CaseRecord) => void;
@@ -31,6 +32,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const { t } = useI18n();
   const { activeKey, isInitialized, isUnlocked, notesMode } = useVault();
+  const { isOfflineReady } = usePwa();
 
   const [caseCount, setCaseCount] = useState(0);
   const [pendingRoute, setPendingRoute] = useState<'capture' | 'cases' | null>(null);
@@ -101,93 +103,111 @@ export const HomeView: React.FC<HomeViewProps> = ({
   };
 
   return (
-    <div className="mx-auto max-w-xl space-y-6 py-2">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+    <div className="mx-auto max-w-xl space-y-5 py-2">
+      <div className="space-y-2">
+        <div className="flex items-center gap-3">
+          <ShieldLogo className="h-10 w-10 shrink-0" />
+          <p className="text-xl font-bold tracking-tight text-strong leading-snug">
+            {t('app.name') === t('app.nativeName')
+              ? t('app.name')
+              : `${t('app.name')} • ${t('app.nativeName')}`}
+          </p>
+        </div>
+        <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-strong leading-snug">
           {t('home.title')}
         </h1>
-        <p className="text-base text-muted-foreground">{t('home.reassure')}</p>
+        <p className="text-base text-muted-foreground leading-relaxed">{t('home.reassure')}</p>
       </div>
 
-      {/* Three large buttons only, one primary button, every button has icon + label, >=16px text */}
-      <div className="space-y-3">
-        <Card className="border-primary-border bg-primary-tint">
-          <CardContent className="p-3">
-            <Button
-              type="button"
-              size="lg"
-              fullWidth
-              className="min-h-[56px] justify-between px-4 text-left text-base"
-              onClick={() => {
-                if (onNavigateGuided) onNavigateGuided();
-                else window.location.hash = '#/guided';
-              }}
-            >
-              <span className="flex items-center gap-3">
-                <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 4v5c0 4.5-3 8.5-7 9.5-4-1-7-5-7-9.5V7l7-4z" />
-                </svg>
-                <span className="font-semibold">{t('home.getHelpTitle')}</span>
-              </span>
-              <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
-            </Button>
-          </CardContent>
-        </Card>
+      {/* Three large actions only, one primary hero CTA, >=16px text */}
+      <div className="space-y-4">
+        {/* Navy Hero Card */}
+        <section
+          aria-label={t('home.getHelpTitle')}
+          className="rounded-card p-6 text-white shadow-card space-y-4"
+          style={{ background: 'linear-gradient(180deg, #0F1F4D 0%, #0A1633 100%)' }}
+        >
+          <div className="space-y-2">
+            <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white">
+              {t('home.hoursTag')}
+            </span>
+            <h2 className="text-[22px] sm:text-2xl font-bold tracking-tight text-white leading-snug">
+              {t('home.getHelpTitle')}
+            </h2>
+            <p className="text-base text-white/90 leading-relaxed">{t('home.getHelpDesc')}</p>
+          </div>
 
-        <Card className="border-border">
-          <CardContent className="p-3">
-            <Button
-              type="button"
-              variant="secondary"
-              size="lg"
-              fullWidth
-              className="min-h-[56px] justify-between px-4 text-left text-base"
-              onClick={() => navigateWithPrivateSpace('capture')}
-            >
-              <span className="flex items-center gap-3">
-                <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3zm5 11a5 5 0 01-10 0M12 19v4m-4 0h8" />
-                </svg>
-                <span className="font-semibold">{t('home.quickCaptureTitle')}</span>
-              </span>
+          <Button
+            type="button"
+            variant="hero"
+            size="lg"
+            fullWidth
+            className="min-h-[52px] justify-between px-5 text-base"
+            rightIcon={
               <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
               </svg>
-            </Button>
-          </CardContent>
-        </Card>
+            }
+            onClick={() => {
+              if (onNavigateGuided) onNavigateGuided();
+              else window.location.hash = '#/guided';
+            }}
+          >
+            {t('home.getHelpTitle')}
+          </Button>
 
-        <Card className="border-border">
-          <CardContent className="p-3">
-            <Button
-              type="button"
-              variant="secondary"
-              size="lg"
-              fullWidth
-              className="min-h-[56px] justify-between px-4 text-left text-base"
-              onClick={() => navigateWithPrivateSpace('cases')}
-            >
-              <span className="flex items-center gap-3">
-                <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
-                </svg>
-                <span className="font-semibold">
-                  {t('home.myCasesTitle')} {isInitialized ? `(${caseCount})` : ''}
-                </span>
+          {isOfflineReady && (
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                <span>{t('home.offlineReadyPill')}</span>
               </span>
-              <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
-            </Button>
-          </CardContent>
-        </Card>
+            </div>
+          )}
+        </section>
+
+        {/* Action 2: Record proof */}
+        <button
+          type="button"
+          onClick={() => navigateWithPrivateSpace('capture')}
+          className="flex w-full items-center justify-between gap-4 rounded-card border border-border bg-card p-5 text-left shadow-card hover:bg-surface/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <div className="space-y-1 min-w-0">
+            <span className="block text-lg font-bold text-strong leading-snug">
+              {t('home.quickCaptureTitle')}
+            </span>
+            <span className="block text-base font-normal text-muted-foreground leading-relaxed">
+              {t('home.quickCaptureDesc')}
+            </span>
+          </div>
+          <svg className="h-6 w-6 text-strong shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3zm5 11a5 5 0 01-10 0M12 19v4m-4 0h8" />
+          </svg>
+        </button>
+
+        {/* Action 3: My cases */}
+        <button
+          type="button"
+          onClick={() => navigateWithPrivateSpace('cases')}
+          className="flex w-full items-center justify-between gap-4 rounded-card border border-border bg-card p-5 text-left shadow-card hover:bg-surface/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <div className="space-y-1 min-w-0">
+            <span className="block text-lg font-bold text-strong leading-snug">
+              {t('home.myCasesTitle')} {isInitialized ? `(${caseCount})` : ''}
+            </span>
+            <span className="block text-base font-normal text-muted-foreground leading-relaxed">
+              {t('home.myCasesDesc')}
+            </span>
+          </div>
+          <svg className="h-6 w-6 text-strong shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+          </svg>
+        </button>
       </div>
 
       {isUnlocked && !notesMode && (
         <div className="space-y-3 pt-1">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-card p-4 shadow-card">
             <p className="text-base text-muted-foreground">
               {t('backup.lastBackupLabel', {
                 when: formatLastBackupLabel(lastBackupAt, {

@@ -20,7 +20,10 @@
     "getHelp": "मदद पाएं",
     "more": "अधिक",
     "installBtn": "इंस्टॉल",
-    "installNotesBtn": "इंस्टॉल (नोट्स)"
+    "installNotesBtn": "इंस्टॉल (नोट्स)",
+    "removalRequest": "हटाने का अनुरोध",
+    "proofList": "सबूत सूची",
+    "helplinesShort": "हेल्पलाइन"
   },
   "onboarding": {
     "title": "प्रतिकार में आपका स्वागत है",
@@ -428,7 +431,9 @@
     "quickCaptureDesc": "इस फ़ोन पर निजी ऑडियो, वीडियो या फोटो सबूत सहेजें।",
     "myCasesTitle": "मेरे केस",
     "myCasesDesc": "सहेजे गए केस और 24 घंटे के टाइमर देखने के लिए निजी स्थान खोलें।",
-    "reassure": "आप अकेले नहीं हैं। आपने कुछ गलत नहीं किया है।"
+    "reassure": "आप अकेले नहीं हैं। आपने कुछ गलत नहीं किया है।",
+    "offlineReadyPill": "बिना इंटरनेट काम करता है",
+    "hoursTag": "24 घंटे"
   },
   "guided": {
     "progressLabel": "सहायता प्रगति",

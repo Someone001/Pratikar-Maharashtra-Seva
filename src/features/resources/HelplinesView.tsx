@@ -13,6 +13,7 @@ import {
   Banner,
   Accordion,
   CopyButton,
+  LineIcon,
   SafeExternalLink,
 } from '../../components';
 
@@ -31,8 +32,8 @@ export const HelplinesView: React.FC = () => {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-foreground">{t('helplines.title')}</h1>
-        <p className="text-xs sm:text-sm text-muted-foreground pt-1">{t('helplines.subtitle')}</p>
+        <h1 className="text-2xl font-bold text-strong">{t('helplines.title')}</h1>
+        <p className="text-base text-muted-foreground pt-1">{t('helplines.subtitle')}</p>
       </div>
 
       <Banner variant="info" title="Official Standards & Verification">
@@ -41,8 +42,8 @@ export const HelplinesView: React.FC = () => {
 
       {/* 4 Short Explainers (Section 8.10) */}
       <div className="space-y-3">
-        <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-          <span>💡</span>
+        <h2 className="text-lg font-bold text-strong flex items-center gap-2">
+          <LineIcon name="lightbulb" className="h-5 w-5 text-primary shrink-0" />
           <span>Essential Knowledge &amp; Guidance</span>
         </h2>
 
@@ -114,8 +115,8 @@ export const HelplinesView: React.FC = () => {
 
       {/* Statutory Escalation Ladder */}
       <div className="space-y-4">
-        <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-          <span>🪜</span>
+        <h2 className="text-lg font-bold text-strong flex items-center gap-2">
+          <LineIcon name="shield" className="h-5 w-5 text-primary shrink-0" />
           <span>{t('helplines.escalationTitle')}</span>
         </h2>
 
@@ -148,8 +149,8 @@ export const HelplinesView: React.FC = () => {
       {/* Searchable National Helplines Grid (Section 8.10) */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-            <span>📞</span>
+          <h2 className="text-lg font-bold text-strong flex items-center gap-2">
+            <LineIcon name="phone" className="h-5 w-5 text-primary shrink-0" />
             <span>National Emergency &amp; Support Channels</span>
           </h2>
 
@@ -158,7 +159,7 @@ export const HelplinesView: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search helplines by name or number..."
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary w-full sm:w-64"
+            className="rounded-lg border border-border bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary w-full sm:w-64"
           />
         </div>
 
@@ -185,9 +186,9 @@ export const HelplinesView: React.FC = () => {
                     <div className="flex items-center gap-1.5">
                       <a
                         href={`tel:${channel.number}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary-tint px-3 py-1.5 text-sm font-bold text-primary hover:bg-primary-tint/80 transition-colors"
                       >
-                        <span>📞</span>
+                        <LineIcon name="phone" className="h-4 w-4 shrink-0" />
                         <span>Call {channel.number}</span>
                       </a>
                       <CopyButton text={channel.number} label="Copy" />
@@ -197,9 +198,9 @@ export const HelplinesView: React.FC = () => {
                   {channel.url && (
                     <SafeExternalLink
                       href={channel.url}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-3 py-1.5 text-xs font-semibold text-accent hover:bg-surface/80 transition-colors border border-border"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-3 py-1.5 text-sm font-bold text-primary hover:bg-surface/80 transition-colors border border-border"
                     >
-                      <span>🌐</span>
+                      <LineIcon name="globe" className="h-4 w-4 shrink-0" />
                       <span>{t('helplines.openPortal')} ↗</span>
                     </SafeExternalLink>
                   )}

@@ -158,7 +158,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ activeCase }) => {
         <div className="space-y-4">
           {reports.map((r) => {
             return (
-              <Card key={r.id} className="border-border shadow-sm">
+              <Card key={r.id}>
                 <CardHeader>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="space-y-1">
@@ -211,7 +211,11 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ activeCase }) => {
                       size="sm"
                       variant="outline"
                       onClick={() => handleDownloadIcs(r)}
-                      leftIcon={<span>📅</span>}
+                      leftIcon={
+                        <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                      }
                     >
                       {t('reports.downloadIcs')}
                     </Button>

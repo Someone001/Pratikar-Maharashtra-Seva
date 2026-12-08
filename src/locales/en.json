@@ -20,7 +20,10 @@
     "getHelp": "Get help",
     "more": "More",
     "installBtn": "Install",
-    "installNotesBtn": "Install (Notes)"
+    "installNotesBtn": "Install (Notes)",
+    "removalRequest": "Removal request",
+    "proofList": "Proof list",
+    "helplinesShort": "Helplines"
   },
   "onboarding": {
     "title": "Welcome to Pratikar",
@@ -428,7 +431,9 @@
     "quickCaptureDesc": "Save private audio, video, or photo proof on this phone.",
     "myCasesTitle": "My cases",
     "myCasesDesc": "Open your private space to see saved cases and 24-hour timers.",
-    "reassure": "You are not alone. You did nothing wrong."
+    "reassure": "You are not alone. You did nothing wrong.",
+    "offlineReadyPill": "Works without internet",
+    "hoursTag": "24 hours"
   },
   "guided": {
     "progressLabel": "Guided help progress",

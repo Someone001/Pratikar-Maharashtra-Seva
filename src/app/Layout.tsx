@@ -18,9 +18,9 @@ export const Layout: React.FC<LayoutProps> = ({ children, isCamouflage }) => {
         <div className="mx-auto max-w-6xl px-4">{children}</div>
       </main>
 
-      <footer className="no-print border-t border-border bg-surface pt-5 pb-24 text-center text-sm text-muted-foreground">
+      <footer className="no-print border-t border-border bg-card pt-5 pb-24 text-center text-sm text-muted-foreground">
         <div className="mx-auto max-w-6xl px-4 space-y-1.5">
-          <p className="font-semibold text-foreground">
+          <p className="font-bold text-strong">
             {t('app.name')} • {t('app.nativeName')}
           </p>
           <p className="max-w-xl mx-auto leading-relaxed">{t('app.disclaimerNotice')}</p>

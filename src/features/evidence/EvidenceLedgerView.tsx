@@ -193,8 +193,14 @@ export const EvidenceLedgerView: React.FC<EvidenceLedgerViewProps> = ({ activeCa
         <CardHeader className="py-1">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="text-2xl">
-                {verificationResult?.isValid ? '🛡️' : '⚠️'}
+              <span className={verificationResult?.isValid ? 'text-success' : 'text-danger'}>
+                <svg className="h-6 w-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                  {verificationResult?.isValid ? (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 4v5c0 4.5-3 8.5-7 9.5-4-1-7-5-7-9.5V7l7-4z" />
+                  ) : (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                  )}
+                </svg>
               </span>
               <div>
                 <h4 className="text-sm font-bold text-foreground">
@@ -249,7 +255,7 @@ export const EvidenceLedgerView: React.FC<EvidenceLedgerViewProps> = ({ activeCa
           {entries.map((entry) => (
             <div
               key={entry.id}
-              className="rounded-xl border border-border bg-card p-4 transition-all hover:border-border/80 shadow-sm space-y-3"
+              className="rounded-card border border-border bg-card p-4 transition-all shadow-card space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/30 pb-2.5">
                 <div className="flex items-center gap-2">

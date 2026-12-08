@@ -32,7 +32,7 @@ export const PwaInstallCard: React.FC = () => {
   }
 
   return (
-    <Card className="border-border/80 bg-card/90 shadow-sm">
+    <Card>
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-sm font-bold">{t('pwa.cardTitle')}</CardTitle>
