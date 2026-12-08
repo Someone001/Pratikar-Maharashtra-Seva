@@ -19,12 +19,33 @@ export interface EncryptedPayload {
   ciphertext: string; // Base64 encoded ciphertext
 }
 
-export interface Vault {
-  version: number;
+export interface HybridEncryptedPayload {
+  wrappedKey: string; // Base64 encoded RSA-OAEP wrapped AES-256-GCM key
+  iv: string; // Base64 encoded 12-byte IV
+  ciphertext: string; // Base64 encoded AES-256-GCM ciphertext
+}
+
+export interface VaultV1 {
+  version: 1;
   kdf: KdfParams;
   verifier: EncryptedPayload;
   createdAt: string; // ISO 8601 UTC
 }
+
+export interface VaultSlot {
+  kdf: KdfParams;
+  verifier: EncryptedPayload;
+  publicKey: string; // Base64 SPKI RSA-OAEP 3072-bit public key (plaintext)
+  wrappedPrivateKey: EncryptedPayload; // AES-256-GCM encrypted fixed-length padded PKCS8 private key
+}
+
+export interface VaultV2 {
+  version: 2;
+  createdAt: string; // ISO 8601 UTC
+  slots: VaultSlot[];
+}
+
+export type Vault = VaultV1 | VaultV2;
 
 export interface PlaintextSettings {
   language: Language;
@@ -150,5 +171,60 @@ export interface AuditEvent {
   id: string;
   type: AuditAction;
   timestamp: string; // ISO UTC
+}
+
+export type CaptureMode = 'audio' | 'video' | 'photo';
+
+export interface CaptureLocation {
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+  timestamp: number;
+}
+
+export interface CaptureInboxMetadata {
+  mode: CaptureMode;
+  mimeType: string;
+  createdAt: string; // ISO UTC
+  completedAt?: string; // ISO UTC
+  chunkCount: number;
+  chunkHashes: string[]; // SHA-256 hex of each plaintext chunk
+  manifestHash: string; // SHA-256 hex over chunkHashes
+  location?: CaptureLocation;
+}
+
+export interface CaptureInboxItem {
+  id: string;
+  createdAt: string; // ISO UTC
+  wrappedKey: string; // Base64 RSA-OAEP wrapped AES-256-GCM key for this recording's chunks
+  encryptedMeta: HybridEncryptedPayload;
+  status: 'recording' | 'complete';
+}
+
+export interface CaptureChunkRecord {
+  id: string; // `${captureId}:${seq}`
+  captureId: string;
+  seq: number;
+  iv: string; // Base64 unique 12-byte IV
+  ciphertext: string; // Base64 AES-256-GCM ciphertext
+  chunkHash: string; // SHA-256 hex of plaintext chunk
+}
+
+export interface CaptureChainEntry {
+  id: string;
+  seq: number;
+  captureId: string;
+  timestamp: string; // ISO UTC
+  manifestHash: string;
+  prevHash: string;
+  entryHash: string;
+}
+
+export interface DecoyNote {
+  id: string;
+  title: string;
+  body: string;
+  done: boolean;
+  updatedAt: string; // ISO UTC
 }
 

@@ -62,22 +62,46 @@ describe('Web Crypto Engine', () => {
     expect(constantTimeCompare('abc', 'ab')).toBe(false);
   });
 
-  it('creates vault and unlocks with valid passphrase, fails with incorrect passphrase', async () => {
+  it('creates v2 vault with fixed-length slot fields and unlocks with valid passphrase, fails with incorrect passphrase', async () => {
     const passphrase = 'my-secure-vault-passphrase';
-    const { vault, key } = await createVault(passphrase);
+    const { vault, key, privateKey } = await createVault(passphrase);
 
-    expect(vault.version).toBe(1);
-    expect(vault.kdf.iterations).toBe(600000); // Section 14: at least 600,000 iterations
-    expect(vault.kdf.salt).toBeDefined();
+    expect(vault.version).toBe(2);
+    expect(vault.slots).toHaveLength(2);
+    const slot = vault.slots[0];
+    expect(slot).toBeDefined();
+    expect(slot?.kdf.iterations).toBe(600000);
+    expect(slot?.kdf.salt).toBeDefined();
+    expect(slot?.publicKey).toBeDefined();
+    expect(slot?.wrappedPrivateKey.iv).toBeDefined();
+    expect(slot?.wrappedPrivateKey.ciphertext).toBeDefined();
     expect(key).toBeDefined();
+    expect(privateKey).toBeDefined();
+    expect(privateKey.extractable).toBe(false);
 
     // Unlock with matching passphrase
-    const unlockedKey = await unlockVault(passphrase, vault);
-    expect(unlockedKey).not.toBeNull();
+    const unlocked = await unlockVault(passphrase, vault);
+    expect(unlocked).not.toBeNull();
+    expect(unlocked?.key).toBeDefined();
+    expect(unlocked?.privateKey).not.toBeNull();
+    expect(unlocked?.privateKey?.extractable).toBe(false);
 
     // Unlock with wrong passphrase
-    const badKey = await unlockVault('wrong-passphrase', vault);
-    expect(badKey).toBeNull();
+    const badUnlock = await unlockVault('wrong-passphrase', vault);
+    expect(badUnlock).toBeNull();
+
+    // Verify fixed-length slot fields across independent vaults (for future real + decoy slot indistinguishability)
+    const { vault: vault2 } = await createVault('another-passphrase-for-decoy');
+    const slot2 = vault2.slots[0];
+    expect(slot2).toBeDefined();
+    expect(slot2?.kdf.salt.length).toBe(slot?.kdf.salt.length);
+    expect(slot2?.verifier.iv.length).toBe(slot?.verifier.iv.length);
+    expect(slot2?.verifier.ciphertext.length).toBe(slot?.verifier.ciphertext.length);
+    expect(slot2?.publicKey.length).toBe(slot?.publicKey.length);
+    expect(slot2?.wrappedPrivateKey.iv.length).toBe(slot?.wrappedPrivateKey.iv.length);
+    expect(slot2?.wrappedPrivateKey.ciphertext.length).toBe(
+      slot?.wrappedPrivateKey.ciphertext.length,
+    );
   });
 });
 

@@ -5,6 +5,7 @@ import {
   getVaultMetadata,
   hasVault,
   saveVaultMetadata,
+  migrateVaultV1ToV2,
   logAuditEvent,
   wipeAllData,
   getSettings,
@@ -14,7 +15,9 @@ export interface VaultContextType {
   isInitialized: boolean;
   isUnlocked: boolean;
   activeKey: CryptoKey | null;
-  initVault: (passphrase: string) => Promise<boolean>;
+  activePrivateKey: CryptoKey | null;
+  activeSlotIndex: 0 | 1 | null;
+  initVault: (passphrase: string, alternatePassphrase?: string) => Promise<boolean>;
   unlock: (passphrase: string) => Promise<boolean>;
   lock: (broadcast?: boolean) => void;
   triggerQuickExit: () => Promise<void>;
@@ -30,6 +33,8 @@ const BROADCAST_CHANNEL_NAME = 'pratikar_vault_channel';
 export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
   const [activeKey, setActiveKey] = useState<CryptoKey | null>(null);
+  const [activePrivateKey, setActivePrivateKey] = useState<CryptoKey | null>(null);
+  const [activeSlotIndex, setActiveSlotIndex] = useState<0 | 1 | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isStorageAvailable, setIsStorageAvailable] = useState<boolean>(true);
 
@@ -38,6 +43,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const lock = useCallback((broadcast = true) => {
     setActiveKey(null);
+    setActivePrivateKey(null);
+    setActiveSlotIndex(null);
     logAuditEvent('lock');
     if (broadcast && broadcastChannelRef.current) {
       try {
@@ -178,11 +185,16 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
   }, [activeKey, resetIdleTimer, lock]);
 
-  const initVault = async (passphrase: string): Promise<boolean> => {
+  const initVault = async (
+    passphrase: string,
+    alternatePassphrase?: string,
+  ): Promise<boolean> => {
     try {
-      const { vault, key } = await createVault(passphrase);
+      const { vault, key, privateKey } = await createVault(passphrase, alternatePassphrase);
       await saveVaultMetadata(vault);
       setActiveKey(key);
+      setActivePrivateKey(privateKey);
+      setActiveSlotIndex(0);
       setIsInitialized(true);
       await logAuditEvent('unlock');
       return true;
@@ -197,13 +209,23 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const vault: Vault | null = await getVaultMetadata();
       if (!vault) return false;
 
-      const key = await unlockVault(passphrase, vault);
-      if (key) {
-        setActiveKey(key);
-        await logAuditEvent('unlock');
-        return true;
+      const result = await unlockVault(passphrase, vault);
+      if (!result) {
+        return false;
       }
-      return false;
+
+      const { key, slotIndex } = result;
+      let { privateKey } = result;
+      if (vault.version === 1) {
+        const migrated = await migrateVaultV1ToV2(vault, key);
+        privateKey = migrated.privateKey;
+      }
+
+      setActiveKey(key);
+      setActivePrivateKey(privateKey);
+      setActiveSlotIndex(slotIndex);
+      await logAuditEvent('unlock');
+      return true;
     } catch (err) {
       console.error('Failed to unlock vault:', err);
       return false;
@@ -214,6 +236,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     await logAuditEvent('wipe');
     await wipeAllData();
     setActiveKey(null);
+    setActivePrivateKey(null);
+    setActiveSlotIndex(null);
     setIsInitialized(false);
   };
 
@@ -225,6 +249,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         isInitialized,
         isUnlocked,
         activeKey,
+        activePrivateKey,
+        activeSlotIndex,
         initVault,
         unlock,
         lock,

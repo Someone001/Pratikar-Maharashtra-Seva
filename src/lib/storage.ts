@@ -1,18 +1,42 @@
 import { openDB, type IDBPDatabase } from 'idb';
 import type {
   AuditEvent,
+  CaptureChainEntry,
+  CaptureChunkRecord,
+  CaptureInboxItem,
+  CaptureInboxMetadata,
   CaseRecord,
+  DecoyNote,
   EncryptedPayload,
   EvidenceEntry,
+  HybridEncryptedPayload,
   LinkRecord,
   PlaintextSettings,
   ReportRecord,
   Vault,
+  VaultV1,
+  VaultV2,
 } from '../types';
-import { decryptData, encryptData } from './crypto';
+import {
+  createHybridEncryptionSession,
+  createRandomDummySlot,
+  createVaultSlot,
+  createVaultSlotFromKey,
+  decryptBytes,
+  decryptData,
+  encryptData,
+  hybridDecrypt,
+  hybridEncrypt,
+  importVaultPublicKey,
+  type LockedEncryptionSession,
+  sha256Hex,
+  unwrapHybridKey,
+  verifySlotPassphrase,
+} from './crypto';
+import type { ChainVerificationResult } from './hashchain';
 
 const DB_NAME = 'pratikar_vault_db';
-const DB_VERSION = 1;
+const DB_VERSION = 3;
 
 export class VaultLockedError extends Error {
   constructor(message = 'Vault is locked. Active encryption key required.') {
@@ -71,6 +95,27 @@ function getDb(): Promise<IDBPDatabase> {
         if (!db.objectStoreNames.contains('audit')) {
           db.createObjectStore('audit', { keyPath: 'id' });
         }
+
+        // Capture inbox store: encrypted metadata & wrapped key for locked captures
+        if (!db.objectStoreNames.contains('capture_inbox')) {
+          db.createObjectStore('capture_inbox', { keyPath: 'id' });
+        }
+
+        // Capture chunks store: encrypted media chunks indexed by captureId
+        if (!db.objectStoreNames.contains('capture_chunks')) {
+          const chunksStore = db.createObjectStore('capture_chunks', { keyPath: 'id' });
+          chunksStore.createIndex('by_capture', 'captureId');
+        }
+
+        // Capture chain store: hash-only chain (prevHash + manifestHash + timestamp)
+        if (!db.objectStoreNames.contains('capture_chain')) {
+          db.createObjectStore('capture_chain', { keyPath: 'id' });
+        }
+
+        // Decoy notes store: encrypted daily notes for alternate slot
+        if (!db.objectStoreNames.contains('decoy_notes')) {
+          db.createObjectStore('decoy_notes', { keyPath: 'id' });
+        }
       },
     });
   }
@@ -93,6 +138,533 @@ export async function getVaultMetadata(): Promise<Vault | null> {
 export async function hasVault(): Promise<boolean> {
   const vault = await getVaultMetadata();
   return vault !== null;
+}
+
+export async function getVaultV1Backup(): Promise<VaultV1 | null> {
+  const db = await getDb();
+  const record = (await db.get('vault', 'primary_v1_backup')) as
+    | { id: string; vault: VaultV1 }
+    | undefined;
+  return record ? record.vault : null;
+}
+
+export async function migrateVaultV1ToV2(
+  v1Vault: VaultV1,
+  key: CryptoKey,
+): Promise<{ vault: VaultV2; privateKey: CryptoKey }> {
+  if (!key) throw new VaultLockedError();
+  const db = await getDb();
+
+  // Keep a backup of the old v1 record until migration succeeds
+  await db.put('vault', { id: 'primary_v1_backup', vault: v1Vault });
+
+  const { slot, privateKey } = await createVaultSlotFromKey(
+    v1Vault.kdf,
+    v1Vault.verifier,
+    key,
+  );
+
+  const v2Vault: VaultV2 = {
+    version: 2,
+    createdAt: v1Vault.createdAt,
+    slots: [slot, createRandomDummySlot()],
+  };
+
+  await saveVaultMetadata(v2Vault);
+
+  const verified = await getVaultMetadata();
+  if (!verified || verified.version !== 2) {
+    throw new Error('Vault v2 migration verification failed');
+  }
+
+  await db.delete('vault', 'primary_v1_backup');
+  return { vault: v2Vault, privateKey };
+}
+
+/* ---------------- Locked / Hybrid Vault Encryption ---------------- */
+
+export async function encryptToVault(data: Uint8Array): Promise<HybridEncryptedPayload> {
+  const vault = await getVaultMetadata();
+  if (!vault || vault.version !== 2) {
+    throw new Error('Vault v2 is required for locked encryption.');
+  }
+
+  const slot = vault.slots[0];
+  if (!slot) {
+    throw new Error('Vault v2 has no active slot.');
+  }
+
+  const publicKey = await importVaultPublicKey(slot.publicKey);
+  return hybridEncrypt(data, publicKey);
+}
+
+export async function decryptFromVault(
+  payload: HybridEncryptedPayload,
+  privateKey: CryptoKey | null | undefined,
+): Promise<Uint8Array> {
+  if (!privateKey) {
+    throw new VaultLockedError('Vault is locked. Active private key required.');
+  }
+  return hybridDecrypt(payload, privateKey);
+}
+
+/* ---------------- Quick Capture Inbox (Locked Write, Unlocked Read) ---------------- */
+
+const CAPTURE_GENESIS_PREV_HASH = '0'.repeat(64);
+
+export async function createVaultCaptureSession(): Promise<LockedEncryptionSession> {
+  const vault = await getVaultMetadata();
+  if (!vault || vault.version !== 2) {
+    throw new Error('Vault v2 is required for locked encryption.');
+  }
+  const slot = vault.slots[0];
+  if (!slot) {
+    throw new Error('Vault v2 has no active slot.');
+  }
+  const publicKey = await importVaultPublicKey(slot.publicKey);
+  return createHybridEncryptionSession(publicKey);
+}
+
+export async function saveCaptureInboxItem(item: CaptureInboxItem): Promise<void> {
+  const db = await getDb();
+  await db.put('capture_inbox', item);
+}
+
+export async function saveCaptureChunk(chunk: CaptureChunkRecord): Promise<void> {
+  const db = await getDb();
+  await db.put('capture_chunks', chunk);
+}
+
+export async function getCaptureInboxCount(): Promise<number> {
+  try {
+    const db = await getDb();
+    return await db.count('capture_inbox');
+  } catch {
+    return 0;
+  }
+}
+
+export async function computeManifestHash(chunkHashes: string[]): Promise<string> {
+  return sha256Hex(chunkHashes.join(':'));
+}
+
+export async function getCaptureChain(): Promise<CaptureChainEntry[]> {
+  const db = await getDb();
+  const entries = (await db.getAll('capture_chain')) as CaptureChainEntry[];
+  return entries.sort((a, b) => a.seq - b.seq);
+}
+
+export async function appendCaptureChainEntry(
+  captureId: string,
+  manifestHash: string,
+  timestamp = new Date().toISOString(),
+): Promise<CaptureChainEntry> {
+  const db = await getDb();
+  const existing = await getCaptureChain();
+  const seq = existing.length + 1;
+  const lastEntry = existing[existing.length - 1];
+  const prevHash = lastEntry ? lastEntry.entryHash : CAPTURE_GENESIS_PREV_HASH;
+  const entryHash = await sha256Hex(`${prevHash}:${manifestHash}:${timestamp}`);
+
+  const entry: CaptureChainEntry = {
+    id: crypto.randomUUID(),
+    seq,
+    captureId,
+    timestamp,
+    manifestHash,
+    prevHash,
+    entryHash,
+  };
+
+  await db.put('capture_chain', entry);
+  return entry;
+}
+
+export async function verifyCaptureChain(): Promise<ChainVerificationResult> {
+  const sorted = await getCaptureChain();
+  if (sorted.length === 0) {
+    return { isValid: true };
+  }
+
+  for (let i = 0; i < sorted.length; i++) {
+    const entry = sorted[i];
+    if (!entry) {
+      return { isValid: false, brokenSeq: i + 1, error: 'Undefined capture chain entry.' };
+    }
+
+    const expectedSeq = i + 1;
+    if (entry.seq !== expectedSeq) {
+      return {
+        isValid: false,
+        brokenSeq: entry.seq,
+        error: `Capture chain sequence mismatch: expected #${expectedSeq}, got #${entry.seq}`,
+      };
+    }
+
+    const expectedPrevHash =
+      i === 0 ? CAPTURE_GENESIS_PREV_HASH : (sorted[i - 1]?.entryHash ?? CAPTURE_GENESIS_PREV_HASH);
+    if (entry.prevHash !== expectedPrevHash) {
+      return {
+        isValid: false,
+        brokenSeq: entry.seq,
+        error: `Capture chain previous hash mismatch at #${entry.seq}.`,
+      };
+    }
+
+    const recomputed = await sha256Hex(`${entry.prevHash}:${entry.manifestHash}:${entry.timestamp}`);
+    if (recomputed !== entry.entryHash) {
+      return {
+        isValid: false,
+        brokenSeq: entry.seq,
+        error: `Capture chain hash mismatch at #${entry.seq}.`,
+      };
+    }
+  }
+
+  return { isValid: true };
+}
+
+export async function getCaptureInboxItems(
+  privateKey: CryptoKey | null | undefined,
+): Promise<Array<{ item: CaptureInboxItem; metadata: CaptureInboxMetadata }>> {
+  if (!privateKey) {
+    throw new VaultLockedError('Vault is locked. Active private key required.');
+  }
+
+  const db = await getDb();
+  const items = (await db.getAll('capture_inbox')) as CaptureInboxItem[];
+  const chain = await getCaptureChain();
+  const results: Array<{ item: CaptureInboxItem; metadata: CaptureInboxMetadata }> = [];
+
+  for (const item of items) {
+    const metaBytes = await decryptFromVault(item.encryptedMeta, privateKey);
+    const metadata = JSON.parse(new TextDecoder().decode(metaBytes)) as CaptureInboxMetadata;
+
+    // Recover cut-off recordings that have chunks persisted but were not finalized
+    if (item.status === 'recording') {
+      const chunks = ((await db.getAllFromIndex(
+        'capture_chunks',
+        'by_capture',
+        item.id,
+      )) as CaptureChunkRecord[]).sort((a, b) => a.seq - b.seq);
+
+      if (chunks.length > 0) {
+        const chunkHashes = chunks.map((c) => c.chunkHash);
+        const manifestHash = await computeManifestHash(chunkHashes);
+        metadata.chunkCount = chunks.length;
+        metadata.chunkHashes = chunkHashes;
+        metadata.manifestHash = manifestHash;
+        metadata.completedAt = metadata.completedAt ?? new Date().toISOString();
+
+        const updatedMeta = await encryptToVault(
+          new TextEncoder().encode(JSON.stringify(metadata)),
+        );
+        const updatedItem: CaptureInboxItem = {
+          ...item,
+          encryptedMeta: updatedMeta,
+          status: 'complete',
+        };
+        await saveCaptureInboxItem(updatedItem);
+
+        if (!chain.some((c) => c.captureId === item.id)) {
+          await appendCaptureChainEntry(item.id, manifestHash, metadata.completedAt);
+        }
+        results.push({ item: updatedItem, metadata });
+        continue;
+      }
+    }
+
+    results.push({ item, metadata });
+  }
+
+  return results.sort(
+    (a, b) => new Date(b.item.createdAt).getTime() - new Date(a.item.createdAt).getTime(),
+  );
+}
+
+export async function decryptCaptureMedia(
+  captureId: string,
+  privateKey: CryptoKey | null | undefined,
+): Promise<{ blob: Blob; metadata: CaptureInboxMetadata }> {
+  if (!privateKey) {
+    throw new VaultLockedError('Vault is locked. Active private key required.');
+  }
+
+  const db = await getDb();
+  const item = (await db.get('capture_inbox', captureId)) as CaptureInboxItem | undefined;
+  if (!item) {
+    throw new Error('Capture inbox item not found.');
+  }
+
+  const metaBytes = await decryptFromVault(item.encryptedMeta, privateKey);
+  const metadata = JSON.parse(new TextDecoder().decode(metaBytes)) as CaptureInboxMetadata;
+
+  const chunks = ((await db.getAllFromIndex(
+    'capture_chunks',
+    'by_capture',
+    captureId,
+  )) as CaptureChunkRecord[]).sort((a, b) => a.seq - b.seq);
+
+  const itemKey = await unwrapHybridKey(item.wrappedKey, privateKey);
+  const decryptedParts: BlobPart[] = [];
+
+  for (const chunk of chunks) {
+    const plainBytes = await decryptBytes(
+      { iv: chunk.iv, ciphertext: chunk.ciphertext },
+      itemKey,
+    );
+    const copy = new Uint8Array(plainBytes.byteLength);
+    copy.set(plainBytes);
+    decryptedParts.push(copy);
+  }
+
+  const blob = new Blob(decryptedParts, { type: metadata.mimeType || 'application/octet-stream' });
+  return { blob, metadata };
+}
+
+export async function deleteCaptureInboxItem(
+  captureId: string,
+  privateKey: CryptoKey | null | undefined,
+): Promise<void> {
+  if (!privateKey) {
+    throw new VaultLockedError('Vault is locked. Active private key required.');
+  }
+
+  const db = await getDb();
+  await db.delete('capture_inbox', captureId);
+
+  const tx = db.transaction('capture_chunks', 'readwrite');
+  const index = tx.objectStore('capture_chunks').index('by_capture');
+  let cursor = await index.openCursor(captureId);
+  while (cursor) {
+    await cursor.delete();
+    cursor = await cursor.continue();
+  }
+  await tx.done;
+}
+
+export async function exportCaptureItemManifest(
+  captureId: string,
+  privateKey: CryptoKey | null | undefined,
+): Promise<string> {
+  if (!privateKey) {
+    throw new VaultLockedError('Vault is locked. Active private key required.');
+  }
+
+  const db = await getDb();
+  const item = (await db.get('capture_inbox', captureId)) as CaptureInboxItem | undefined;
+  if (!item) {
+    throw new Error('Capture inbox item not found.');
+  }
+
+  const metaBytes = await decryptFromVault(item.encryptedMeta, privateKey);
+  const metadata = JSON.parse(new TextDecoder().decode(metaBytes)) as CaptureInboxMetadata;
+  const chainEntries = await getCaptureChain();
+  const chainEntry = chainEntries.find((e) => e.captureId === captureId) ?? null;
+
+  return JSON.stringify(
+    {
+      captureId,
+      metadata,
+      chainEntry,
+    },
+    null,
+    2,
+  );
+}
+
+export async function moveCaptureInboxItemToCase(
+  captureId: string,
+  caseId: string,
+  key: CryptoKey | null | undefined,
+  privateKey: CryptoKey | null | undefined,
+): Promise<EvidenceEntry> {
+  if (!key || !privateKey) {
+    throw new VaultLockedError('Vault is locked. Active keys required.');
+  }
+
+  const chainCheck = await verifyCaptureChain();
+  if (!chainCheck.isValid) {
+    throw new Error(chainCheck.error ?? 'Capture inbox hash chain verification failed.');
+  }
+
+  const db = await getDb();
+  const item = (await db.get('capture_inbox', captureId)) as CaptureInboxItem | undefined;
+  if (!item) {
+    throw new Error('Capture inbox item not found.');
+  }
+
+  const metaBytes = await decryptFromVault(item.encryptedMeta, privateKey);
+  const metadata = JSON.parse(new TextDecoder().decode(metaBytes)) as CaptureInboxMetadata;
+
+  const { appendEvidenceEntry } = await import('./hashchain');
+  const entry = await appendEvidenceEntry(
+    caseId,
+    'file_hash',
+    {
+      source: 'quick_capture_inbox',
+      captureId,
+      mode: metadata.mode,
+      mimeType: metadata.mimeType,
+      capturedAt: metadata.createdAt,
+      completedAt: metadata.completedAt ?? metadata.createdAt,
+      chunkCount: metadata.chunkCount,
+      sha256: metadata.manifestHash,
+      chunkHashes: metadata.chunkHashes,
+      ...(metadata.location ? { location: metadata.location } : {}),
+    },
+    key,
+  );
+
+  await deleteCaptureInboxItem(captureId, privateKey);
+  return entry;
+}
+
+/* ---------------- Alternate (Decoy) Slot & Daily Notes ---------------- */
+
+export async function updateAlternatePassphrase(
+  realPassphrase: string,
+  newAlternatePassphrase: string | null,
+): Promise<void> {
+  const vault = await getVaultMetadata();
+  if (!vault || vault.version !== 2) {
+    throw new Error('Vault v2 is required to manage alternate passphrase.');
+  }
+
+  const primarySlot = vault.slots[0];
+  if (!primarySlot) {
+    throw new Error('Primary vault slot is missing.');
+  }
+
+  const realKey = await verifySlotPassphrase(realPassphrase, primarySlot);
+  if (!realKey) {
+    throw new Error('Invalid real passphrase.');
+  }
+
+  const newSecondarySlot =
+    newAlternatePassphrase && newAlternatePassphrase.length > 0
+      ? (await createVaultSlot(newAlternatePassphrase)).slot
+      : createRandomDummySlot();
+
+  const updatedVault: VaultV2 = {
+    ...vault,
+    slots: [primarySlot, newSecondarySlot],
+  };
+
+  await saveVaultMetadata(updatedVault);
+  const db = await getDb();
+  await db.clear('decoy_notes');
+}
+
+const DEFAULT_DECOY_NOTES: Array<Omit<DecoyNote, 'updatedAt'>> = [
+  {
+    id: 'note-1',
+    title: 'Grocery & Household List',
+    body: 'Milk, whole wheat flour, lentils, vegetables, dish soap.',
+    done: false,
+  },
+  {
+    id: 'note-2',
+    title: 'Electricity & Water Bill',
+    body: 'Pay monthly utility bills before Friday.',
+    done: true,
+  },
+  {
+    id: 'note-3',
+    title: 'Weekend Reading & Errands',
+    body: 'Return library book and pick up prescription refill.',
+    done: false,
+  },
+];
+
+export async function getDecoyNotes(key: CryptoKey): Promise<DecoyNote[]> {
+  if (!key) throw new VaultLockedError();
+  const db = await getDb();
+  const records = (await db.getAll('decoy_notes')) as StoredEncryptedRecord[];
+
+  if (records.length === 0) {
+    const now = new Date().toISOString();
+    const seeded: DecoyNote[] = [];
+    for (const item of DEFAULT_DECOY_NOTES) {
+      const note: DecoyNote = { ...item, updatedAt: now };
+      await saveDecoyNote(note, key);
+      seeded.push(note);
+    }
+    return seeded;
+  }
+
+  const notes: DecoyNote[] = [];
+  for (const rec of records) {
+    try {
+      const decrypted = await decryptData(rec.encrypted, key);
+      notes.push(JSON.parse(decrypted) as DecoyNote);
+    } catch {
+      // Skip records that cannot be decrypted with this key
+    }
+  }
+
+  return notes.sort(
+    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+  );
+}
+
+export async function saveDecoyNote(note: DecoyNote, key: CryptoKey): Promise<void> {
+  if (!key) throw new VaultLockedError();
+  const db = await getDb();
+  const encrypted = await encryptData(JSON.stringify(note), key);
+  const stored: StoredEncryptedRecord = {
+    id: note.id,
+    encrypted,
+  };
+  await db.put('decoy_notes', stored);
+}
+
+export async function deleteDecoyNote(noteId: string, key: CryptoKey): Promise<void> {
+  if (!key) throw new VaultLockedError();
+  const db = await getDb();
+  await db.delete('decoy_notes', noteId);
+}
+
+/* ---------------- Backup Storage Helpers (Primary Slot Only) ---------------- */
+
+export async function getCaptureInboxRawItems(): Promise<CaptureInboxItem[]> {
+  const db = await getDb();
+  return (await db.getAll('capture_inbox')) as CaptureInboxItem[];
+}
+
+export async function getCaptureChunksByCaptureId(
+  captureId: string,
+): Promise<CaptureChunkRecord[]> {
+  const db = await getDb();
+  const chunks = (await db.getAllFromIndex(
+    'capture_chunks',
+    'by_capture',
+    captureId,
+  )) as CaptureChunkRecord[];
+  return chunks.sort((a, b) => a.seq - b.seq);
+}
+
+export async function saveCaptureChainEntryRaw(entry: CaptureChainEntry): Promise<void> {
+  const db = await getDb();
+  await db.put('capture_chain', entry);
+}
+
+export async function clearRealVaultData(): Promise<void> {
+  const db = await getDb();
+  const stores = [
+    'cases',
+    'links',
+    'reports',
+    'evidence',
+    'capture_inbox',
+    'capture_chunks',
+    'capture_chain',
+  ] as const;
+  const tx = db.transaction([...stores], 'readwrite');
+  for (const storeName of stores) {
+    await tx.objectStore(storeName).clear();
+  }
+  await tx.done;
 }
 
 /* ---------------- Settings Operations (Plaintext) ---------------- */
