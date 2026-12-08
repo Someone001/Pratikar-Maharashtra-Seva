@@ -1,26 +1,84 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'path';
 
-// https://vitejs.dev/config/
-export default defineConfig({
-  base: './',
-  plugins: [
-    react(),
-    VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg', 'icons/*.png'],
-      manifest: {
-        name: 'Pratikar - NCII Takedown & Evidence Vault',
-        short_name: 'Pratikar',
-        description: 'Privacy-first offline companion for India 24-hour intimate-image takedown rule and tamper-evident evidence logging',
+function normalizeBasePath(raw: string | undefined): string {
+  const trimmed = (raw ?? '/').trim();
+  if (!trimmed || trimmed === './') return '/';
+  const withLeading = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+}
+
+const basePath = normalizeBasePath(process.env.VITE_BASE_PATH);
+
+function neutralManifestPlugin(scopePath: string): Plugin {
+  return {
+    name: 'pratikar-neutral-manifest',
+    generateBundle() {
+      const notesManifest = {
+        name: 'Notes',
+        short_name: 'Notes',
+        description: 'Daily Notes & Task Checklist',
+        lang: 'en',
         theme_color: '#0f172a',
         background_color: '#0f172a',
         display: 'standalone',
         orientation: 'portrait',
-        scope: './',
-        start_url: './',
+        scope: scopePath,
+        start_url: `${scopePath}#/`,
+        icons: [
+          {
+            src: `${scopePath}icons/notes-192x192.png`,
+            sizes: '192x192',
+            type: 'image/png',
+          },
+          {
+            src: `${scopePath}icons/notes-512x512.png`,
+            sizes: '512x512',
+            type: 'image/png',
+          },
+          {
+            src: `${scopePath}icons/notes-maskable-512x512.png`,
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      };
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'manifest-notes.webmanifest',
+        source: JSON.stringify(notesManifest, null, 2),
+      });
+    },
+  };
+}
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  base: basePath,
+  plugins: [
+    react(),
+    neutralManifestPlugin(basePath),
+    VitePWA({
+      registerType: 'prompt',
+      base: basePath,
+      scope: basePath,
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'offline.html', 'icons/*.png'],
+      manifest: {
+        name: 'Pratikar - NCII Takedown & Evidence Vault',
+        short_name: 'Pratikar',
+        description:
+          'Privacy-first offline companion for India 24-hour intimate-image takedown rule and tamper-evident evidence logging',
+        lang: 'en',
+        theme_color: '#0f172a',
+        background_color: '#0f172a',
+        display: 'standalone',
+        orientation: 'portrait',
+        scope: basePath,
+        start_url: `${basePath}#/`,
         icons: [
           {
             src: 'icons/icon-192x192.png',
@@ -33,16 +91,18 @@ export default defineConfig({
             type: 'image/png',
           },
           {
-            src: 'icons/icon-512x512.png',
+            src: 'icons/icon-maskable-512x512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable',
+            purpose: 'maskable',
           },
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json}'],
-        navigateFallback: null,
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json,webmanifest}'],
+        navigateFallback: `${basePath}index.html`,
+        navigateFallbackDenylist: [/^\/api\//],
+        cleanupOutdatedCaches: true,
       },
     }),
   ],
@@ -52,4 +112,3 @@ export default defineConfig({
     },
   },
 });
-
