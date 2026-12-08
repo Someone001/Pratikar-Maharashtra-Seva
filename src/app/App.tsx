@@ -173,7 +173,7 @@ const AppContent: React.FC = () => {
     );
   }
 
-  if (isCorruptVault) {
+  if (isCorruptVault || (!isInitialized && isUnlocked)) {
     return (
       <div className="mx-auto max-w-md px-4 py-12 text-center space-y-4">
         <h1 className="text-xl font-bold text-foreground">{t('vault.corruptTitle')}</h1>

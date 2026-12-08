@@ -36,7 +36,7 @@ test.describe('Bug Regression Suite (Playwright)', () => {
 
     await page.getByLabel(/passphrase/i).fill('445566');
     await page.getByRole('button', { name: /unlock/i }).click();
-    await expect(page.getByText(/Case Management/i)).toBeVisible();
+    await expect(page.getByText(/You are safe here/i)).toBeVisible();
   });
 
   test('Bug 2: Case summary wraps long URLs, hashes, and Devanagari text with zero horizontal overflow', async ({
