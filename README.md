@@ -61,19 +61,33 @@ Pratikar strictly references verified statutory provisions and standard operatin
    - No backend, no API server, no accounts, no database server, no cookies, no third-party scripts, no analytics, no telemetry.
    - Enforced by Content Security Policy (`connect-src 'self'`).
 2. **Absolute Zero Intimate Media Storage Policy**:
-   - The application strictly refuses to receive, process, or store intimate photos or videos.
-   - Evidence records consist of web URLs, usernames, phone numbers, timestamps, and cryptographic SHA-256 hashes.
+   - Pratikar refuses intimate images and stores only evidence of threats, calls and messages.
+   - Evidence records consist of web URLs, usernames, phone numbers, timestamps, and cryptographic SHA-256 hashes (plus optional encrypted threat/call/message captures in the locked Capture Inbox).
    - In-memory file hashing reads files into ephemeral RAM buffers, computes the SHA-256 digital fingerprint via Web Crypto API, and immediately discards the file.
-3. **Hardware-Isolated Encrypted Vault**:
-   - All sensitive data is encrypted using **AES-256-GCM** with a 12-byte IV per write operation.
-   - Master keys are derived via **PBKDF2-HMAC-SHA256 with 600,000 iterations** and a 16-byte random salt.
+3. **Encrypted on Device Vault (v2)**:
+   - Two-slot fixed-length vault header (`slots[0]` primary + `slots[1]` optional alternate/decoy slot or random bytes).
+   - Master keys are derived via **PBKDF2-HMAC-SHA256 with 600,000 iterations** and a 16-byte random salt; all records are encrypted with **AES-256-GCM** (12-byte IV).
+   - **RSA-OAEP (3072-bit, SHA-256)** key pair enables locked-state **Quick Capture** (`encryptToVault`), while the PKCS#8 private key is AES-256-GCM wrapped on disk and never stored unencrypted.
    - Memory keys are purged on tab lock, timeout, or Quick Exit.
-4. **Safety & Camouflage Controls**:
+4. **Quick Capture (No Login Needed)**:
+   - Reachable from the lock screen for audio (discreet default), video, and canvas photo capture (`getUserMedia` + `MediaRecorder`), encrypted in 5-second timesliced chunks into IndexedDB (`capture_inbox` / `capture_chunks`) with a hash-only `capture_chain`.
+   - Never uses `<input capture>` or gallery downloads; viewing, playing, exporting manifests, and deleting require unlocking the primary vault.
+5. **Two-Slot Alternate (Decoy) Password**:
+   - Optional second password opens an isolated **Daily Notes & Task Checklist** workspace with harmless editable demo notes, hiding Quick Capture items, evidence logs, backups, and cases.
+   - *Honest limitation*: Because the code is open source and IndexedDB store names exist on disk, this provides plausible deniability against casual coercion only, not against a forensic examiner.
+6. **Encrypted Portable Backup (`.dat`)**:
+   - Versioned binary container (`PRATBKUP` v2) encrypted with a separate backup password (PBKDF2-SHA256, 600,000 iterations, AES-256-GCM), neutral filename (`notes-backup-DATE.dat`), Merge/Replace import, and post-import hash chain verification.
+7. **Safety & Camouflage Controls**:
    - **Quick Exit (Panic Mode)**: Pressing `Esc` twice rapidly or clicking "Quick Exit" immediately purges keys and redirects to the Indian Meteorological Department weather forecast (`https://mausam.imd.gov.in`).
    - **Disguise Mode**: Single-toggle transforms header, title, and icons into "Daily Notes & Task Checklist".
    - **Multi-Tab Synchronization**: Locking in one tab immediately locks all open tabs via `BroadcastChannel`.
-5. **Minor Protection Safeguard (POCSO)**:
-   - If the affected person is under 18, normal self-service flows are halted immediately, presenting direct routes to Childline 1098 and NCRP POCSO reporting without saving any data.
+8. **Minor Protection Safeguard (POCSO)**:
+   - If the affected person is under 18, normal self-service flows and Quick Capture setup are halted immediately, presenting direct routes to Childline 1098 and NCRP POCSO reporting without saving any data.
+
+### Honest Limitations
+- **Encrypted on device, not hardware-isolated**: Browser IndexedDB does not use a hardware Secure Enclave/TPM; offline resistance depends on passphrase strength.
+- **Plausible deniability scope**: The alternate password protects against casual coercion, not forensic storage inspection.
+- **No legal certification**: The SHA-256 hash chain proves internal tamper-evidence, not statutory certification under Section 63 BSA / 65B IEA.
 
 ---
 
@@ -121,8 +135,8 @@ Anyone can independently verify that Pratikar never sends data across the networ
 ### Installation & Development
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/pratikar.git
-cd pratikar
+git clone https://github.com/Someone001/Pratikar-Maharashtra-Seva.git
+cd Pratikar-Maharashtra-Seva
 
 # Install pinned dependencies
 npm install
@@ -161,7 +175,24 @@ Pratikar is designed for free-tier static hosting with zero servers required:
 
 * **Vercel**: Pre-configured with `vercel.json` (security headers, caching, CSP).
 * **Netlify / Cloudflare Pages**: Pre-configured with `_headers` (X-Frame-Options, CSP, Permissions-Policy).
-* **GitHub Pages**: Build output in `/dist` can be deployed directly to `gh-pages` branch.
+* **GitHub Pages**: Set `VITE_BASE_PATH=/Pratikar-Seva/` when running `npm run build` so Vite, the web manifest scope/start_url, and the service worker scope align with the subpath, then deploy `/dist` to `gh-pages`.
+
+---
+
+## 📱 Install & Offline Use
+
+Pratikar is an installable, fully offline Progressive Web App (PWA):
+
+1. **Android (Chrome / Edge)**:
+   - Once precaching completes, the app shows **"Ready to use offline"** and requests persistent storage (`navigator.storage.persist()`).
+   - Before tapping **Install app**, you can choose **Install as Pratikar** or **Install as Notes** (swaps `<link rel="manifest">` to `manifest-notes.webmanifest` with a neutral `"Notes"` name and icon).
+2. **iOS (Safari)**:
+   - Tap **Share** -> **Add to Home Screen**.
+   - **Important**: Install the app **first**, then open it from your home screen to create your vault, because iOS home-screen web apps use separate IndexedDB storage from Safari.
+3. **Safe Updates**:
+   - Updates use `registerType: 'prompt'` and never clear IndexedDB. When an update is available, lock your vault and click **Apply update**.
+4. **Offline Hard Reload**:
+   - All JS, CSS, HTML, icons, JSON configs, and self-hosted WOFF2 fonts are precached by Workbox so the app loads and unlocks even in Airplane Mode or after a hard reload.
 
 ---
 

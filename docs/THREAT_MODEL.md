@@ -25,10 +25,12 @@ Pratikar models five distinct adversary classes:
 * **Objective**: Discover if the victim is documenting their abuse, preparing a police report, or seeking assistance.
 * **Defences**:
   * **Disguise / Camouflage Mode**: A single-toggle camouflage mode transforms the app's brand, navigation bar, document headers, and metadata to look like a neutral personal utility ("Daily Notes & Task Checklist") with a notepad icon.
+  * **Two-Slot Vault Header & Alternate Password**: Vault v2 always stores two fixed-length slots of identical structure and size (the second slot is filled with random bytes if no alternate password is set), and unlock always runs PBKDF2 against both slots with identical timing and error messages. Unlocking with the alternate password opens an isolated Daily Notes & Task Checklist workspace without exposing Quick Capture items, evidence logs, backups, or case data.
   * **Inactivity Auto-Lock**: Automatically purges in-memory encryption keys after 1, 5, or 15 minutes of inactivity (default: 5 min).
   * **Instant Quick Exit**: Pressing `Escape` twice rapidly or clicking the high-visibility "Quick Exit" button immediately unloads the encryption key from RAM and redirects the browser window to a benign destination (`https://mausam.imd.gov.in` or Wikipedia), overwriting the browser history entry.
   * **Multi-Tab Synchronization**: When locked in one browser tab, a broadcast message via `BroadcastChannel` instantly locks all concurrent open tabs of Pratikar.
 * **Honest Limitations**:
+  * **Plausible Deniability Scope**: Pratikar's source code is open source, and IndexedDB object store names (`cases`, `evidence`, `capture_inbox`, `decoy_notes`) and record counts are visible on disk. Therefore, the alternate password provides **plausible deniability against casual, immediate coercion only** (e.g., someone demanding you unlock the app in front of them), **not** against a forensic examiner inspecting raw device storage.
   * If the attacker observes the screen while the victim is actively using the unlocked app in plain view, software cannot prevent visual surveillance. The victim is advised to use a private window and ensure physical privacy.
   * Browser history or PWA home-screen app icon might still be visible unless run in an incognito window or disguised.
 
@@ -38,11 +40,11 @@ Pratikar models five distinct adversary classes:
 * **Profile**: An adversary who acquires physical custody of the powered-off or locked device (e.g., untrusted third-party repair shop, bad actor stealing the phone) and extracts raw disk storage.
 * **Objective**: Read IndexedDB records, obtain victim names, view perpetrator usernames, or inspect case files.
 * **Defences**:
-  * **AES-256-GCM Authenticated Encryption**: Every case, link, report, evidence entry, and audit log in IndexedDB is encrypted with an individual 12-byte initialization vector (IV) and a 256-bit AES key.
+  * **Encrypted on Device (AES-256-GCM + RSA-OAEP)**: Every case, link, report, evidence entry, and audit log in IndexedDB is encrypted on device with an individual 12-byte initialization vector (IV) and a 256-bit AES key. In Vault v2, an RSA-OAEP (3072-bit, SHA-256) key pair allows new items to be encrypted while locked using the plaintext public key (`encryptToVault`), while the PKCS#8 private key is AES-256-GCM wrapped on disk and never stored unencrypted.
   * **600,000 PBKDF2 Iterations**: The encryption key is derived from the user's passphrase using PBKDF2-HMAC-SHA256 with 600,000 rounds and a 16-byte random salt. This makes offline dictionary and brute-force attacks computationally expensive on consumer hardware.
   * **Progressive Delay & Data Wipe**: After 5 failed unlock attempts, client-side unlock enforces exponential progressive delays (5s, 10s, 20s, up to 30s) and offers a one-click complete database wipe.
 * **Honest Limitations**:
-  * Client-side progressive delay only binds the browser UI. A forensic attacker who clones the raw IndexedDB data can run offline GPU cluster cracking against PBKDF2. If the user chose an extremely weak passphrase (e.g. `12345678`), offline cracking may succeed. Users are strongly urged to choose a 4-word random passphrase with high entropy.
+  * The vault is encrypted on device in browser IndexedDB (not hardware-isolated in a Secure Enclave or TPM). Client-side progressive delay only binds the browser UI. A forensic attacker who clones the raw IndexedDB data can run offline GPU cluster cracking against PBKDF2. If the user chose an extremely weak passphrase (e.g. `12345678`), offline cracking may succeed. Users are strongly urged to choose a 4-word random passphrase with high entropy.
 
 ---
 
@@ -101,7 +103,8 @@ Pratikar models five distinct adversary classes:
 | Threat | Risk Level | Mitigated By | Remaining Residual Risk |
 | :--- | :--- | :--- | :--- |
 | **Intimate Partner Checking Phone** | High | Auto-lock, Disguise Mode, Double-Escape Quick Exit | Visual shoulder-surfing during active use |
-| **Forensic Storage Extraction** | High | PBKDF2 (600,000 rounds) + AES-256-GCM | Weak user-chosen passphrases |
+| **Forensic Storage Extraction** | High | Encrypted on device: PBKDF2 (600,000 rounds) + AES-256-GCM + wrapped RSA-OAEP 3072-bit private key | Weak user-chosen passphrases |
 | **Network Eavesdropping / Traffic Analysis** | Medium | Static PWA, `connect-src 'self'`, No CDN/Telemetry | External link clicks go to external sites |
 | **Intimate Media Leakage via App** | Critical | Absolute Zero Media Upload / In-Memory Hashing | None (app never receives or stores files) |
 | **Evidence Tampering Disputes** | Medium | SHA-256 Hash Chain Ledger | Requires supporting device testimony in court |
+

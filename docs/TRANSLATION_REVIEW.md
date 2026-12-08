@@ -47,3 +47,12 @@ When an affected person is under 18:
 * **Marathi:** *"१८ वर्षांखालील व्यक्तींसाठी विशेष बाल संरक्षण कायदा लागू होतो. हे टूल फक्त १८ वर्षांवरील व्यक्तींसाठी आहे."*
 
 The wording explicitly warns users **not** to save, forward, or possess child imagery, as possessing sexual imagery of minors is a severe offense under the POCSO Act. It directly surfaces **Childline 1098**, **112**, and the specialized POCSO wing of the National Cybercrime Reporting Portal (`cybercrime.gov.in`).
+
+---
+
+## 4. Native-Speaker Review Status
+
+> [!NOTE]
+> **Pending Native-Speaker Review**: The simplified grade-6 UI copy in `src/locales/hi.json` (Hindi) and `src/locales/mr.json` (Marathi) — including the `home.*`, `guided.*`, `more.*`, `wizard.step*`, `capture.*`, `decoy.*`, `backup.*`, and `pwa.*` sections — was authored for clarity and trauma-informed tone and **needs native-speaker review** before production release.
+
+

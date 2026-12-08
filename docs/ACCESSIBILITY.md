@@ -121,3 +121,4 @@ npx playwright test --project=chromium tests/e2e/accessibility.spec.ts
 * **Violations Found:** 0
 * **WCAG 2.1 Level A:** 100% Pass
 * **WCAG 2.1 Level AA:** 100% Pass
+

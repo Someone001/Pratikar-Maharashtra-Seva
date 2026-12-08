@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.0] - 2026-12-08
+
+### Added
+- **Vault v2 & Locked Encryption**: RSA-OAEP (3072-bit, SHA-256) key pair per slot with AES-256-GCM wrapped PKCS#8 private key, `encryptToVault` while locked, `decryptFromVault` while unlocked, fixed-length two-slot header, and automatic v1-to-v2 migration at unlock.
+- **Quick Capture (No Login Needed)**: Lock-screen audio (discreet), video, and canvas photo capture with 5-second timesliced AES-256-GCM chunk encryption, hash-only `capture_chain`, Screen Wake Lock, optional per-recording GPS toggle, track cleanup on stop/pagehide, and unlocked inbox review/case merge.
+- **Two-Slot Alternate (Decoy) Vault**: Optional alternate password opening an isolated Daily Notes & Task Checklist workspace with harmless editable demo notes; constant-work PBKDF2 unlock across both slots and real-password-gated management.
+- **Encrypted Binary Backup (`.dat`)**: Versioned container (`PRATBKUP` v2) with separate backup password (600,000 PBKDF2 iterations), neutral `notes-backup-DATE.dat` filename, chunked progress for large media, Merge/Replace restore, and post-import evidence chain verification.
+- **Installable Offline PWA**: Prompt-based safe updates (`registerType: 'prompt'`), neutral `manifest-notes.webmanifest` install option, iOS Safari install guide, `VITE_BASE_PATH` subpath support, and `connect-src 'self'` + `worker-src 'self'` CSP updates.
+- **Simplified Mobile-First UI**: 3-action Home screen, `<30s` Guided Path, 5-step Takedown Wizard, More hub, 48px+ thumb-reach bottom navigation, and gentler grade-6 copy across `en`, `hi`, and `mr`.
+
+---
+
 ## [1.0.0] - 2026-10-29
 
 ### Added
@@ -70,3 +82,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Pre-build schema and trilingual completeness validator (`scripts/validate-config.js`).
   - 47 Vitest unit and component tests passing.
   - Playwright E2E user journey and Axe accessibility tests passing.
+

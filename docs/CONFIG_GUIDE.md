@@ -109,3 +109,4 @@ node scripts/validate-config.js
 All data configuration files are valid and fully translated.
 ```
 If any field is missing or contains untranslated keys, the script exits with status code 1 and specifies the exact JSON path of the violation.
+

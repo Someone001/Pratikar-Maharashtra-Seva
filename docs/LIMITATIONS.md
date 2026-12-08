@@ -47,3 +47,4 @@ While Pratikar provides immediate self-help for invoking the 24-hour statutory t
    * Use Pratikar's **Follow-Up / Escalation Generator** to serve notice to their Grievance Officer noting forfeiture of safe harbour immunity under Section 79.
    * File an appeal with the **Grievance Appellate Committee (GAC)** at `gac.gov.in`.
    * File a complaint on `cybercrime.gov.in` and consult an advocate for filing a writ petition or magistrate complaint.
+
