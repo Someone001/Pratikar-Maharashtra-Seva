@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   /* Trauma-informed calm palette: deep slate, soothing teal, soft amber */
   --color-bg: #0f172a;
   --color-fg: #f8fafc;
@@ -43,6 +44,7 @@
 
 /* Light / High-contrast mode */
 [data-theme='light'] {
+  color-scheme: light;
   --color-bg: #f8fafc;
   --color-fg: #0f172a;
   --color-card: #ffffff;

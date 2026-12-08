@@ -13,6 +13,20 @@
     overflow-x: hidden;
   }
 
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select {
+    background-color: var(--color-surface);
+    color: var(--color-fg);
+    border-color: var(--color-border);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-muted-fg);
+    opacity: 0.8;
+  }
+
   /* Focus visible accessibility styling */
   :focus-visible {
     outline: 2px solid var(--color-primary);
