@@ -13,46 +13,39 @@ test.describe('Quick Capture Smoke Test (Fake Media Devices)', () => {
   }) => {
     await page.goto('/');
 
-    // Complete onboarding (18+ -> Set up quick capture -> Vault setup)
-    await page.getByRole('button', { name: /start/i }).click();
-    await page.getByText('Yes, I am safe right now').click();
-    await page.getByText('18 or older').click();
-
-    await expect(page.getByText('Set up quick capture')).toBeVisible();
-    await page.getByRole('button', { name: /Continue to Vault Setup/i }).click();
-
-    await page
-      .getByPlaceholder('Enter a strong passphrase or PIN (minimum 8 characters)')
-      .fill('capture-smoke-2026');
-    await page.getByPlaceholder('Re-enter your passphrase').fill('capture-smoke-2026');
-    await page.getByRole('button', { name: 'Create Encrypted Vault & Continue' }).click();
-
+    // 1. Language picker -> Home
+    await page.getByRole('button', { name: /English/i }).click();
     await expect(page.getByText('You are safe here')).toBeVisible();
 
-    // Lock the vault to reach the lock screen
+    // 2. Tap Record proof -> prompts to lock private space with PIN
+    await page.getByRole('button', { name: /Record proof/i }).click();
+    await expect(page.getByText('Lock your private space')).toBeVisible();
+    await page.getByPlaceholder('123456').fill('123456');
+    await page.getByRole('button', { name: /Save & continue/i }).click();
+
+    // 3. Lock the private space to reach the lock screen
     await page.getByRole('button', { name: /lock/i }).first().click();
     await expect(page.getByTestId('capture-inbox-count')).toHaveText('Inbox: 0');
 
-    // Record video while locked
+    // 4. Record video while locked
     await page.getByRole('button', { name: /^Video$/i }).click();
     await expect(page.getByText(/Recording video/i)).toBeVisible();
     await page.waitForTimeout(800);
 
-    // Stop & seal to inbox
+    // 5. Stop & seal to inbox
     await page.getByRole('button', { name: /Stop & Seal to Inbox/i }).click();
     await expect(page.getByText(/Saved securely on this device\. Log in to view\./i)).toBeVisible();
     await expect(page.getByTestId('capture-inbox-count')).toHaveText('Inbox: 1');
 
-    // Reload the page to verify IndexedDB persistence across reload
+    // 6. Reload the page to verify IndexedDB persistence across reload
     await page.reload();
     await expect(page.getByTestId('capture-inbox-count')).toHaveText('Inbox: 1');
 
-    // Unlock and open Quick Capture inbox
-    await page.getByLabel(/passphrase/i).fill('capture-smoke-2026');
+    // 7. Unlock and open Quick Capture inbox via More
+    await page.getByLabel(/passphrase/i).fill('123456');
     await page.getByRole('button', { name: /unlock/i }).click();
-    await expect(page.getByText(/Captured Evidence Waiting in Inbox/i)).toBeVisible();
-
-    await page.getByRole('button', { name: /Review Inbox/i }).click();
+    await page.getByRole('link', { name: /More/i }).click();
+    await page.getByRole('button', { name: /Quick Capture inbox/i }).click();
     await expect(page.getByText('Quick Capture Inbox')).toBeVisible();
     await expect(page.getByText('VIDEO')).toBeVisible();
     await expect(page.getByText(/SHA-256:/i)).toBeVisible();

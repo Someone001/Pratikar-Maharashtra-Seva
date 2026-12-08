@@ -25,6 +25,7 @@ export const MoreView: React.FC = () => {
     { to: '/reports', title: t('more.reportsTitle'), desc: t('more.reportsDesc'), icon: '⏱️' },
     { to: '/documents', title: t('more.documentsTitle'), desc: t('more.documentsDesc'), icon: '📄' },
     { to: '/helplines', title: t('more.helplinesTitle'), desc: t('more.helplinesDesc'), icon: '📞' },
+    { to: '/sample', title: t('more.sampleTitle'), desc: t('more.sampleDesc'), icon: '✨' },
     { to: '/settings', title: t('more.settingsTitle'), desc: t('more.settingsDesc'), icon: '⚙️' },
   ];
 
@@ -63,6 +64,13 @@ export const MoreView: React.FC = () => {
           </Card>
         ))}
       </div>
+
+      <details className="rounded-lg border border-border bg-surface/40 p-4 text-xs text-muted-foreground">
+        <summary className="cursor-pointer font-semibold text-foreground">
+          {t('more.howItWorksTitle')}
+        </summary>
+        <p className="mt-2 leading-relaxed">{t('more.howItWorksBody')}</p>
+      </details>
 
       <p className="text-xs text-muted-foreground text-center pt-2">
         {t('app.disclaimerNotice')}

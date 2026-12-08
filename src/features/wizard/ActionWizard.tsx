@@ -317,16 +317,17 @@ export const ActionWizard: React.FC<ActionWizardProps> = ({
 
             {timerStarted && (
               <Banner variant="success" title={t('wizard.timerStartedTitle')}>
-                {t('wizard.timerStartedBody')}
+                <p>{t('wizard.timerStartedBody')}</p>
                 {onNavigateToReports && (
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="mt-2 min-h-[48px]"
+                    className="mt-2 min-h-[48px] gap-2"
                     onClick={onNavigateToReports}
                   >
-                    {t('more.reportsTitle')}
+                    <span aria-hidden="true">⏱️</span>
+                    <span>{t('wizard.notRemovedNextBtn')}</span>
                   </Button>
                 )}
               </Banner>

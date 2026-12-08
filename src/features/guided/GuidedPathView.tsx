@@ -12,57 +12,80 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
   onOpenCapture,
 }) => {
   const { t } = useI18n();
-  const [step, setStep] = useState<'safety' | 'age' | 'minor' | 'action'>('safety');
+  const [step, setStep] = useState<'situation' | 'age' | 'minor' | 'action'>('situation');
 
-  const stepNumber = step === 'safety' ? 1 : step === 'age' || step === 'minor' ? 2 : 3;
-  const progressPct = Math.round((stepNumber / 3) * 100);
+  const stepNumber = step === 'situation' ? 1 : step === 'age' || step === 'minor' ? 2 : 3;
+  const progressPct = Math.round((stepNumber / 5) * 100);
 
   return (
     <div className="mx-auto max-w-xl space-y-5">
       {/* Progress Indicator */}
       <div className="space-y-1.5" aria-label={t('guided.progressLabel')}>
         <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-          <span>
-            {t('guided.stepOf', { current: stepNumber, total: 3 })}
-          </span>
+          <span>{t('guided.stepOf', { current: stepNumber, total: 5 })}</span>
           <span>{progressPct}%</span>
         </div>
         <div className="h-2 w-full rounded-full bg-surface overflow-hidden">
-          <div
-            className="h-full bg-primary transition-all"
-            style={{ width: `${progressPct}%` }}
-          />
+          <div className="h-full bg-primary transition-all" style={{ width: `${progressPct}%` }} />
         </div>
       </div>
 
-      {step === 'safety' && (
+      {/* Step 1: What is happening? (4 choices) */}
+      {step === 'situation' && (
         <Card className="border-border shadow-md">
           <CardHeader>
-            <CardTitle className="text-xl font-bold">{t('guided.safetyTitle')}</CardTitle>
+            <CardTitle className="text-xl font-bold">{t('guided.situationTitle')}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">{t('guided.safetyBody')}</p>
-            <div className="space-y-3">
-              <Button
-                type="button"
-                fullWidth
-                size="lg"
-                className="min-h-[48px]"
-                onClick={() => setStep('age')}
-              >
-                {t('guided.safeYesBtn')}
-              </Button>
-              <a
-                href="tel:112"
-                className="flex min-h-[48px] w-full items-center justify-center rounded-lg border border-warning/50 bg-warning-surface/30 px-4 py-3 text-sm font-semibold text-warning hover:bg-warning-surface/50"
-              >
-                {t('guided.safeNoBtn')}
-              </a>
-            </div>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">{t('guided.situationBody')}</p>
+            <Button
+              type="button"
+              fullWidth
+              size="lg"
+              className="min-h-[52px] justify-start gap-3 px-4"
+              onClick={() => setStep('age')}
+            >
+              <span aria-hidden="true">⚠️</span>
+              <span>{t('guided.choiceThreat')}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              fullWidth
+              size="lg"
+              className="min-h-[52px] justify-start gap-3 px-4"
+              onClick={() => setStep('age')}
+            >
+              <span aria-hidden="true">🌐</span>
+              <span>{t('guided.choiceOnline')}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              fullWidth
+              size="lg"
+              className="min-h-[52px] justify-start gap-3 px-4"
+              onClick={() => setStep('age')}
+            >
+              <span aria-hidden="true">🖼️</span>
+              <span>{t('guided.choiceFake')}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              fullWidth
+              size="lg"
+              className="min-h-[52px] justify-start gap-3 px-4"
+              onClick={() => setStep('age')}
+            >
+              <span aria-hidden="true">❓</span>
+              <span>{t('guided.choiceUnsure')}</span>
+            </Button>
           </CardContent>
         </Card>
       )}
 
+      {/* Step 2: Age check */}
       {step === 'age' && (
         <Card className="border-border shadow-md">
           <CardHeader>
@@ -75,29 +98,38 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
                 type="button"
                 fullWidth
                 size="lg"
-                className="min-h-[48px]"
+                className="min-h-[52px] justify-start gap-3 px-4"
                 onClick={() => setStep('action')}
               >
-                {t('guided.ageAdultBtn')}
+                <span aria-hidden="true">🧑</span>
+                <span>{t('guided.ageAdultBtn')}</span>
               </Button>
               <Button
                 type="button"
                 fullWidth
                 size="lg"
                 variant="outline"
-                className="min-h-[48px]"
+                className="min-h-[52px] justify-start gap-3 px-4"
                 onClick={() => setStep('minor')}
               >
-                {t('guided.ageMinorBtn')}
+                <span aria-hidden="true">🧒</span>
+                <span>{t('guided.ageMinorBtn')}</span>
               </Button>
             </div>
-            <Button type="button" variant="ghost" className="min-h-[48px]" onClick={() => setStep('safety')}>
-              ← {t('common.back')}
+            <Button
+              type="button"
+              variant="ghost"
+              className="min-h-[48px]"
+              onClick={() => setStep('situation')}
+            >
+              <span aria-hidden="true">←</span>
+              <span>{t('common.back')}</span>
             </Button>
           </CardContent>
         </Card>
       )}
 
+      {/* Under-18 calm screen */}
       {step === 'minor' && (
         <Card className="border-warning/60 shadow-md">
           <CardHeader>
@@ -108,26 +140,33 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
             <div className="space-y-2.5">
               <a
                 href="tel:1098"
-                className="flex min-h-[48px] items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 text-sm font-semibold text-foreground hover:bg-surface/80"
+                className="flex min-h-[52px] items-center justify-between rounded-lg bg-primary px-4 py-3 text-sm font-bold text-primary-foreground"
               >
-                <span>{t('onboarding.minorCall1098')}</span>
-                <span className="text-primary">1098</span>
+                <span>📞 {t('onboarding.minorCall1098')}</span>
+                <span>1098</span>
               </a>
               <SafeExternalLink
                 href="https://cybercrime.gov.in"
-                className="flex min-h-[48px] items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 text-sm font-semibold text-foreground hover:bg-surface/80"
+                className="flex min-h-[52px] items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 text-sm font-semibold text-foreground hover:bg-surface/80"
               >
-                <span>{t('onboarding.minorVisitNcrp')}</span>
+                <span>🌐 {t('onboarding.minorVisitNcrp')}</span>
                 <span className="text-primary underline">cybercrime.gov.in</span>
               </SafeExternalLink>
             </div>
-            <Button type="button" variant="ghost" className="min-h-[48px]" onClick={() => setStep('age')}>
-              ← {t('common.back')}
+            <Button
+              type="button"
+              variant="ghost"
+              className="min-h-[48px]"
+              onClick={() => setStep('age')}
+            >
+              <span aria-hidden="true">←</span>
+              <span>{t('common.back')}</span>
             </Button>
           </CardContent>
         </Card>
       )}
 
+      {/* Step 3: First actionable step */}
       {step === 'action' && (
         <Card className="border-primary/30 shadow-md">
           <CardHeader>
@@ -149,25 +188,33 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
                 type="button"
                 fullWidth
                 size="lg"
-                className="min-h-[48px]"
+                className="min-h-[52px] gap-2"
                 onClick={onStartTakedown}
               >
-                {t('guided.startTakedownBtn')}
+                <span aria-hidden="true">✉️</span>
+                <span>{t('guided.startTakedownBtn')}</span>
               </Button>
               <Button
                 type="button"
                 fullWidth
                 size="lg"
                 variant="outline"
-                className="min-h-[48px]"
+                className="min-h-[52px] gap-2"
                 onClick={onOpenCapture}
               >
-                {t('guided.saveEvidenceBtn')}
+                <span aria-hidden="true">🎙️</span>
+                <span>{t('guided.saveEvidenceBtn')}</span>
               </Button>
             </div>
 
-            <Button type="button" variant="ghost" className="min-h-[48px]" onClick={() => setStep('age')}>
-              ← {t('common.back')}
+            <Button
+              type="button"
+              variant="ghost"
+              className="min-h-[48px]"
+              onClick={() => setStep('age')}
+            >
+              <span aria-hidden="true">←</span>
+              <span>{t('common.back')}</span>
             </Button>
           </CardContent>
         </Card>

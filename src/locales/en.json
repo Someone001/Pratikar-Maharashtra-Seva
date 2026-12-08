@@ -144,7 +144,8 @@
     "timerStartedTitle": "24-hour timer started",
     "timerStartedBody": "If the platform does not remove it in 24 hours, you can escalate in 24h Notices.",
     "reminderBtn": "Save 24-hour calendar reminder (.ics)",
-    "nextBtn": "Next ->"
+    "nextBtn": "Next ->",
+    "notRemovedNextBtn": "Not removed yet? Next step"
   },
   "reports": {
     "title": "24-Hour Statutory Takedown Notices",
@@ -393,12 +394,13 @@
   "home": {
     "title": "You are safe here",
     "subtitle": "Everything stays locked on your phone. Choose one step below.",
-    "getHelpTitle": "Get help now",
-    "getHelpDesc": "Step-by-step guide to stop threats and ask platforms to remove content.",
-    "quickCaptureTitle": "Quick capture",
-    "quickCaptureDesc": "Save encrypted audio, video, or photo proof of threats or calls.",
+    "getHelpTitle": "I need help now",
+    "getHelpDesc": "Simple steps to stop threats and ask apps to remove content.",
+    "quickCaptureTitle": "Record proof",
+    "quickCaptureDesc": "Save private audio, video, or photo proof on this phone.",
     "myCasesTitle": "My cases",
-    "myCasesDesc": "View or add saved cases and track 24-hour removal requests."
+    "myCasesDesc": "Open your private space to see saved cases and 24-hour timers.",
+    "reassure": "You are not alone. You did nothing wrong."
   },
   "guided": {
     "progressLabel": "Guided help progress",
@@ -419,14 +421,20 @@
     "rule3": "Do not delete chats, calls, or messages - they are proof.",
     "lawTitle": "24-hour removal rule",
     "lawOneLine": "Under India Rule 3(2)(b), platforms must remove intimate images within 24 hours of your report.",
-    "startTakedownBtn": "Ask platform to remove it (24h request)",
-    "saveEvidenceBtn": "Save proof with Quick capture"
+    "startTakedownBtn": "Ask app to remove it (24h)",
+    "saveEvidenceBtn": "Record proof now",
+    "situationTitle": "What is happening?",
+    "situationBody": "Pick the closest option. You can change this later.",
+    "choiceThreat": "Someone is threatening me",
+    "choiceOnline": "My photo or video is online",
+    "choiceFake": "A fake or edited image of me",
+    "choiceUnsure": "I am not sure"
   },
   "more": {
     "title": "More tools",
     "subtitle": "All your saved proof, notices, helplines, and settings.",
-    "evidenceTitle": "Evidence Vault",
-    "evidenceDesc": "Verify proof hashes and review captured inbox items.",
+    "evidenceTitle": "Proof timeline",
+    "evidenceDesc": "Check your proof timeline and add digital fingerprints.",
     "reportsTitle": "24h Notices",
     "reportsDesc": "Check your 24-hour platform removal timers.",
     "documentsTitle": "Police Summary",
@@ -436,6 +444,32 @@
     "settingsTitle": "Settings & Backup",
     "settingsDesc": "Language, Disguise Mode, passwords, and encrypted backup.",
     "inboxTitle": "Quick Capture inbox",
-    "inboxDesc": "View, play, export, or move locked captures into a case."
+    "inboxDesc": "View, play, export, or move locked captures into a case.",
+    "sampleTitle": "Try with sample data",
+    "sampleDesc": "Explore the app safely with a fictional sample case.",
+    "howItWorksTitle": "How this works (technical details)",
+    "howItWorksBody": "Your private space is encrypted on this device using AES-256-GCM and a key derived with PBKDF2-HMAC-SHA256 (600,000 rounds). Proof timeline entries are linked with SHA-256 digital fingerprints. Under India IT Rules 2021 Rule 3(2)(b), platforms must remove non-consensual intimate images within 24 hours."
+  },
+  "langPicker": {
+    "title": "Choose your language",
+    "subtitle": "Everything stays on your phone. You can change this anytime."
+  },
+  "privateSpace": {
+    "title": "Lock your private space",
+    "subtitle": "This keeps your private space locked on this phone.",
+    "pinTab": "6-digit PIN",
+    "passTab": "Stronger passphrase",
+    "pinLabel": "Enter a 6-digit PIN",
+    "passLabel": "Enter or edit passphrase",
+    "strengthNote": "A longer passphrase is safer than a short PIN.",
+    "pinError": "Please enter exactly 6 digits.",
+    "passError": "Please enter at least 8 characters.",
+    "createError": "Could not lock your private space. Please try again.",
+    "saveBtn": "Save & continue"
+  },
+  "sample": {
+    "title": "Try with sample data",
+    "body": "Load a fictional sample case, 24-hour timer, and proof timeline to see how everything works safely.",
+    "loadBtn": "Load sample data & explore"
   }
 }

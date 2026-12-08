@@ -26,7 +26,7 @@ test.describe('PWA Offline & Manifest Verification', () => {
     await context.setOffline(true);
     await page.reload({ waitUntil: 'domcontentloaded' });
 
-    await expect(page.getByText('What Pratikar Does')).toBeVisible();
+    await expect(page.getByText('Choose your language')).toBeVisible();
     await context.setOffline(false);
   });
 });

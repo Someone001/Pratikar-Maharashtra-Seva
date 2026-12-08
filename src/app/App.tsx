@@ -5,9 +5,10 @@ import { useI18n } from '../lib/i18n';
 import { getSettings, getCases } from '../lib/storage';
 import type { CaseRecord, PlaintextSettings } from '../types';
 import { Layout } from './Layout';
-import { OnboardingView } from '../features/onboarding/OnboardingView';
+import { LanguagePickerView } from '../features/onboarding/LanguagePickerView';
 import { UnlockView } from '../features/vault/UnlockView';
 import { DailyNotesView } from '../features/decoy/DailyNotesView';
+import { SampleDataView } from '../features/more/SampleDataView';
 import { HomeView } from '../features/home/HomeView';
 import { NewCaseWizard } from '../features/cases/NewCaseWizard';
 import { CaseDetailView } from '../features/cases/CaseDetailView';
@@ -61,6 +62,14 @@ const AppContent: React.FC = () => {
   const { isInitialized, isUnlocked, activeKey, activeSlotIndex, isLoading } = useVault();
   const { t } = useI18n();
   const navigate = useNavigate();
+
+  const [hasChosenLanguage, setHasChosenLanguage] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('pratikar_lang_chosen') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const [activeCase, setActiveCase] = useState<CaseRecord | null>(null);
   const [settings, setSettings] = useState<PlaintextSettings>({
@@ -124,11 +133,11 @@ const AppContent: React.FC = () => {
     );
   }
 
-  if (!isInitialized) {
-    return <OnboardingView onComplete={() => navigate('/')} />;
+  if (!isInitialized && !hasChosenLanguage) {
+    return <LanguagePickerView onSelected={() => setHasChosenLanguage(true)} />;
   }
 
-  if (!isUnlocked) {
+  if (isInitialized && !isUnlocked) {
     return <UnlockView />;
   }
 
@@ -169,6 +178,7 @@ const AppContent: React.FC = () => {
         <Route path="/capture" element={<QuickCaptureScreen />} />
         <Route path="/inbox" element={<QuickCaptureInboxView activeCase={activeCase} />} />
         <Route path="/more" element={<MoreView />} />
+        <Route path="/sample" element={<SampleDataView />} />
         <Route
           path="/cases"
           element={
@@ -258,6 +268,7 @@ const AppContent: React.FC = () => {
         <Route path="/capture" element={<QuickCaptureScreen />} />
         <Route path="/inbox" element={<QuickCaptureInboxView activeCase={activeCase} />} />
         <Route path="/more" element={<MoreView />} />
+        <Route path="/sample" element={<SampleDataView />} />
       </Routes>
     </Layout>
   );

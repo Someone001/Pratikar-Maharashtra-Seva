@@ -53,6 +53,6 @@ The wording explicitly warns users **not** to save, forward, or possess child im
 ## 4. Native-Speaker Review Status
 
 > [!NOTE]
-> **Pending Native-Speaker Review**: The simplified grade-6 UI copy in `src/locales/hi.json` (Hindi) and `src/locales/mr.json` (Marathi) — including the `home.*`, `guided.*`, `more.*`, `wizard.step*`, `capture.*`, `decoy.*`, `backup.*`, and `pwa.*` sections — was authored for clarity and trauma-informed tone and **needs native-speaker review** before production release.
+> **Pending Native-Speaker Review**: The simplified grade-6 UI copy in `src/locales/hi.json` (Hindi) and `src/locales/mr.json` (Marathi) — including `langPicker.*`, `privateSpace.*`, `sample.*`, `home.*`, `guided.*`, `more.*`, `wizard.step*`, `capture.*`, `decoy.*`, `backup.*`, and `pwa.*` — was authored for clarity and trauma-informed tone and **needs native-speaker review** before production release.
 
 
