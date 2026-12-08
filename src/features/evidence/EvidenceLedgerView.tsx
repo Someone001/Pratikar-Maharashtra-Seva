@@ -61,11 +61,14 @@ export const EvidenceLedgerView: React.FC<EvidenceLedgerViewProps> = ({ activeCa
 
   if (!activeCase) {
     return (
-      <Card variant="muted" className="p-8 text-center">
-        <p className="text-sm text-muted-foreground">
-          Please select or create an incident case first to view the tamper-evident evidence ledger.
-        </p>
-      </Card>
+      <div className="space-y-6">
+        <CaptureInboxPanel activeCase={null} />
+        <Card variant="muted" className="p-8 text-center">
+          <p className="text-sm text-muted-foreground">
+            Please select or create an incident case first to view the tamper-evident evidence ledger.
+          </p>
+        </Card>
+      </div>
     );
   }
 

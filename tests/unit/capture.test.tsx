@@ -15,6 +15,7 @@ import {
   exportCaptureItemManifest,
   getCaptureChain,
   getCaptureInboxCount,
+  getCaptureInboxDiagnostics,
   getCaptureInboxItems,
   moveCaptureInboxItemToCase,
   saveCaptureChunk,
@@ -94,6 +95,11 @@ describe('Quick Capture Engine, Inbox Chain & Locked Limits', () => {
     session.destroy();
 
     expect(await getCaptureInboxCount()).toBe(1);
+    const diag = await getCaptureInboxDiagnostics();
+    expect(diag.inboxStore).toBe('capture_inbox');
+    expect(diag.chunksStore).toBe('capture_chunks');
+    expect(diag.inboxCount).toBe(1);
+    expect(diag.chunkCount).toBe(2);
 
     const decrypted = await decryptCaptureMedia(captureId, activePrivateKey);
     expect(decrypted.metadata.chunkCount).toBe(2);

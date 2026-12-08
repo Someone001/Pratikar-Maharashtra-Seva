@@ -155,13 +155,16 @@ export async function startMediaCapture(params: {
   const session = await createVaultCaptureSession();
 
   const captureId = crypto.randomUUID();
-  const createdAt = new Date().toISOString();
+  const startedAtMs = Date.now();
+  const createdAt = new Date(startedAtMs).toISOString();
   const mimeType = getPreferredMimeType(params.mode);
 
   const initialMeta: CaptureInboxMetadata = {
     mode: params.mode,
     mimeType,
     createdAt,
+    durationMs: 0,
+    totalBytes: 0,
     chunkCount: 0,
     chunkHashes: [],
     manifestHash: '',
@@ -181,6 +184,7 @@ export async function startMediaCapture(params: {
   });
 
   const chunkHashes: string[] = [];
+  let totalBytes = 0;
   let seqCounter = 0;
   let aborted = false;
   let pendingWrite: Promise<void> = Promise.resolve();
@@ -209,6 +213,7 @@ export async function startMediaCapture(params: {
             chunkHash,
           };
           await saveCaptureChunk(chunkRecord);
+          totalBytes += bytes.byteLength;
           chunkHashes.push(chunkHash);
           params.onChunkSaved?.(chunkHashes.length);
         } finally {
@@ -253,12 +258,15 @@ export async function startMediaCapture(params: {
     session.destroy();
 
     const completedAt = new Date().toISOString();
+    const durationMs = Math.max(0, Date.now() - startedAtMs);
     const manifestHash = await computeManifestHash(chunkHashes);
     const finalMeta: CaptureInboxMetadata = {
       mode: params.mode,
       mimeType,
       createdAt,
       completedAt,
+      durationMs,
+      totalBytes,
       chunkCount: chunkHashes.length,
       chunkHashes,
       manifestHash,
@@ -354,6 +362,8 @@ export async function capturePhotoFrame(params: {
         mimeType,
         createdAt,
         completedAt: createdAt,
+        durationMs: 0,
+        totalBytes: bytes.byteLength,
         chunkCount: 1,
         chunkHashes: [chunkHash],
         manifestHash,

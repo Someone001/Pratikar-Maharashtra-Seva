@@ -272,7 +272,7 @@
     "recordingVideo": "Recording video...",
     "chunksSaved": "Encrypted chunks saved",
     "stopBtn": "Stop & Seal to Inbox",
-    "savedToInbox": "Encrypted and saved to Capture Inbox. Unlock vault to review.",
+    "savedToInbox": "Saved securely on this device. Log in to view.",
     "startFailed": "Could not start recording. Check camera/microphone permissions.",
     "stopFailed": "Could not finalize recording.",
     "photoFailed": "Could not capture photo.",
@@ -305,7 +305,16 @@
     "onboardingLocationBtn": "Allow Location",
     "onboardingLocationGranted": "Location permission granted.",
     "onboardingPermDenied": "Permission denied or unavailable. You can still continue without it.",
-    "onboardingContinueBtn": "Continue to Vault Setup →"
+    "onboardingContinueBtn": "Continue to Vault Setup →",
+    "durationLabel": "Duration",
+    "sizeLabel": "Size",
+    "locationBadge": "Location attached",
+    "exportEncryptedBtn": "Export (encrypted)",
+    "exportEncryptedSuccess": "Encrypted capture exported.",
+    "deleteConfirmTitle": "Delete captured item?",
+    "deleteConfirmBody": "This permanently deletes the encrypted recording from your Capture Inbox.",
+    "emptyInbox": "No captured recordings in your inbox yet.",
+    "selectCaseLabel": "Select case for Move to case"
   },
   "notes": {
     "appTitle": "Daily Notes & Task Checklist",
@@ -425,6 +434,8 @@
     "helplinesTitle": "Helplines & Official Guide",
     "helplinesDesc": "Call 1930, 112, 181, or 1098 and read official steps.",
     "settingsTitle": "Settings & Backup",
-    "settingsDesc": "Language, Disguise Mode, passwords, and encrypted backup."
+    "settingsDesc": "Language, Disguise Mode, passwords, and encrypted backup.",
+    "inboxTitle": "Quick Capture inbox",
+    "inboxDesc": "View, play, export, or move locked captures into a case."
   }
 }

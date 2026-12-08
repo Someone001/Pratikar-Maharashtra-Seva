@@ -187,6 +187,8 @@ export interface CaptureInboxMetadata {
   mimeType: string;
   createdAt: string; // ISO UTC
   completedAt?: string; // ISO UTC
+  durationMs?: number;
+  totalBytes?: number;
   chunkCount: number;
   chunkHashes: string[]; // SHA-256 hex of each plaintext chunk
   manifestHash: string; // SHA-256 hex over chunkHashes

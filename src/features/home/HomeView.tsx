@@ -13,6 +13,7 @@ export interface HomeViewProps {
   onNavigateGuided?: () => void;
   onNavigateCapture?: () => void;
   onNavigateCases?: () => void;
+  onNavigateInbox?: () => void;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
@@ -20,6 +21,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onNavigateGuided,
   onNavigateCapture,
   onNavigateCases,
+  onNavigateInbox,
 }) => {
   const { t } = useI18n();
   const { activeKey } = useVault();
@@ -64,7 +66,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               type="button"
               size="sm"
               className="min-h-[48px]"
-              onClick={onNavigateEvidenceHasher}
+              onClick={onNavigateInbox ?? onNavigateEvidenceHasher}
             >
               {t('capture.reviewInboxBtn')}
             </Button>

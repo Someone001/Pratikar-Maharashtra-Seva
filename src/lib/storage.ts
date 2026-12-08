@@ -244,6 +244,39 @@ export async function getCaptureInboxCount(): Promise<number> {
   }
 }
 
+export interface CaptureInboxDiagnostics {
+  dbName: string;
+  dbVersion: number;
+  inboxStore: 'capture_inbox';
+  chunksStore: 'capture_chunks';
+  chainStore: 'capture_chain';
+  inboxCount: number;
+  chunkCount: number;
+  chainCount: number;
+}
+
+/**
+ * Log-free storage diagnostics returning only object store names and counts.
+ */
+export async function getCaptureInboxDiagnostics(): Promise<CaptureInboxDiagnostics> {
+  const db = await getDb();
+  const [inboxCount, chunkCount, chainCount] = await Promise.all([
+    db.count('capture_inbox'),
+    db.count('capture_chunks'),
+    db.count('capture_chain'),
+  ]);
+  return {
+    dbName: DB_NAME,
+    dbVersion: DB_VERSION,
+    inboxStore: 'capture_inbox',
+    chunksStore: 'capture_chunks',
+    chainStore: 'capture_chain',
+    inboxCount,
+    chunkCount,
+    chainCount,
+  };
+}
+
 export async function computeManifestHash(chunkHashes: string[]): Promise<string> {
   return sha256Hex(chunkHashes.join(':'));
 }

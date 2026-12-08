@@ -21,6 +21,7 @@ import { SettingsView } from '../features/settings/SettingsView';
 import { GuidedPathView } from '../features/guided/GuidedPathView';
 import { MoreView } from '../features/more/MoreView';
 import { QuickCaptureScreen } from '../features/capture/QuickCaptureScreen';
+import { QuickCaptureInboxView } from '../features/capture/QuickCaptureInboxView';
 
 // Case Detail Wrapper component that retrieves case by URL parameter
 const CaseDetailRouteWrapper: React.FC<{ activeCase: CaseRecord | null; onSelectCase: (c: CaseRecord) => void }> = ({
@@ -152,6 +153,7 @@ const AppContent: React.FC = () => {
               onNavigateGuided={() => navigate('/guided')}
               onNavigateCapture={() => navigate('/capture')}
               onNavigateCases={() => navigate('/cases')}
+              onNavigateInbox={() => navigate('/inbox')}
             />
           }
         />
@@ -165,6 +167,7 @@ const AppContent: React.FC = () => {
           }
         />
         <Route path="/capture" element={<QuickCaptureScreen />} />
+        <Route path="/inbox" element={<QuickCaptureInboxView activeCase={activeCase} />} />
         <Route path="/more" element={<MoreView />} />
         <Route
           path="/cases"
@@ -239,6 +242,7 @@ const AppContent: React.FC = () => {
               onNavigateGuided={() => navigate('/guided')}
               onNavigateCapture={() => navigate('/capture')}
               onNavigateCases={() => navigate('/cases')}
+              onNavigateInbox={() => navigate('/inbox')}
             />
           }
         />
@@ -252,6 +256,7 @@ const AppContent: React.FC = () => {
           }
         />
         <Route path="/capture" element={<QuickCaptureScreen />} />
+        <Route path="/inbox" element={<QuickCaptureInboxView activeCase={activeCase} />} />
         <Route path="/more" element={<MoreView />} />
       </Routes>
     </Layout>
