@@ -2,9 +2,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useI18n } from '../../lib/i18n';
 import { useVault } from '../vault/VaultContext';
 import { getEvidenceByCase, saveEvidenceEntry } from '../../lib/storage';
-import { createEvidenceEntry, verifyEvidenceChain } from '../../lib/hashchain';
+import { createEvidenceEntry, verifyEvidenceChain, type ChainVerificationResult } from '../../lib/hashchain';
 import { hashFileLocally, type FileHashResult } from '../../lib/filehash';
 import type { CaseRecord, EvidenceEntry, EvidenceType } from '../../types';
+import { CaptureInboxPanel } from '../capture/CaptureInboxPanel';
 import {
   Button,
   Card,
@@ -28,10 +29,7 @@ export const EvidenceLedgerView: React.FC<EvidenceLedgerViewProps> = ({ activeCa
   const [entries, setEntries] = useState<EvidenceEntry[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isFileModalOpen, setIsFileModalOpen] = useState(false);
-  const [verificationResult, setVerificationResult] = useState<{
-    isValid: boolean;
-    error?: string;
-  } | null>(null);
+  const [verificationResult, setVerificationResult] = useState<ChainVerificationResult | null>(null);
 
   // New Record Form State
   const [entryType, setEntryType] = useState<EvidenceType>('note');
@@ -179,6 +177,8 @@ export const EvidenceLedgerView: React.FC<EvidenceLedgerViewProps> = ({ activeCa
         {t('evidence.warningBanner')}
       </Banner>
 
+      <CaptureInboxPanel activeCase={activeCase} onMergedToCase={loadEvidence} />
+
       {/* Chain Integrity Status Card */}
       <Card
         className={`border ${
@@ -197,7 +197,7 @@ export const EvidenceLedgerView: React.FC<EvidenceLedgerViewProps> = ({ activeCa
                 <h4 className="text-sm font-bold text-foreground">
                   {verificationResult?.isValid
                     ? t('evidence.ledgerValid')
-                    : t('evidence.ledgerTampered', { seq: 0 })}
+                    : t('evidence.ledgerTampered', { seq: verificationResult?.brokenSeq ?? 0 })}
                 </h4>
                 <p className="text-xs text-muted-foreground">
                   {entries.length} chained entries recorded chronologically with SHA-256 links.

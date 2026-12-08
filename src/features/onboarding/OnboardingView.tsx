@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useI18n } from '../../lib/i18n';
 import { useVault } from '../vault/VaultContext';
+import { PwaInstallCard } from '../pwa/PwaInstallCard';
 import {
   Button,
   Card,
@@ -15,6 +16,12 @@ import {
   SafeExternalLink,
 } from '../../components';
 import { evaluatePassphraseStrength } from '../../lib/passphrase';
+import {
+  requestDeviceLocation,
+  requestMediaStream,
+  requestPersistentStorage,
+  stopMediaStream,
+} from '../../lib/capture';
 import type { Language } from '../../types';
 
 export interface OnboardingViewProps {
@@ -26,10 +33,20 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
   const { initVault, triggerQuickExit } = useVault();
 
   const [step, setStep] = useState<
-    'disclaimer' | 'safety_gate_1' | 'safety_gate_2' | 'minor_stop' | 'vault_setup'
+    | 'disclaimer'
+    | 'safety_gate_1'
+    | 'safety_gate_2'
+    | 'minor_stop'
+    | 'quick_capture_setup'
+    | 'vault_setup'
   >('disclaimer');
+  const [mediaPermStatus, setMediaPermStatus] = useState<string | null>(null);
+  const [locationPermStatus, setLocationPermStatus] = useState<string | null>(null);
   const [passphrase, setPassphrase] = useState('');
   const [confirmPassphrase, setConfirmPassphrase] = useState('');
+  const [enableAlternate, setEnableAlternate] = useState(false);
+  const [alternatePassphrase, setAlternatePassphrase] = useState('');
+  const [confirmAlternatePassphrase, setConfirmAlternatePassphrase] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isProtectionModalOpen, setIsProtectionModalOpen] = useState(false);
@@ -62,8 +79,26 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
       return;
     }
 
+    if (enableAlternate) {
+      if (alternatePassphrase.length < 8) {
+        setError(t('decoy.passphraseTooShort'));
+        return;
+      }
+      if (alternatePassphrase !== confirmAlternatePassphrase) {
+        setError(t('decoy.passphraseMismatch'));
+        return;
+      }
+      if (alternatePassphrase === passphrase) {
+        setError(t('decoy.mustDiffer'));
+        return;
+      }
+    }
+
     setIsSubmitting(true);
-    const success = await initVault(passphrase);
+    const success = await initVault(
+      passphrase,
+      enableAlternate ? alternatePassphrase : undefined,
+    );
     setIsSubmitting(false);
 
     if (success) {
@@ -118,6 +153,12 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
       </div>
 
       {/* STEP 1: Welcome & Privacy Screen (Section 8.1) */}
+      {step === 'disclaimer' && (
+        <div className="mb-4">
+          <PwaInstallCard />
+        </div>
+      )}
+
       {step === 'disclaimer' && (
         <Card className="border-primary/20 shadow-lg">
           <CardHeader>
@@ -280,7 +321,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 type="button"
-                onClick={() => setStep('vault_setup')}
+                onClick={() => setStep('quick_capture_setup')}
                 className="flex flex-col items-center justify-center rounded-xl border border-border bg-surface/40 p-6 text-center hover:border-primary hover:bg-primary/5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.98]"
               >
                 <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary font-bold">
@@ -395,12 +436,100 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
               </Button>
               <Button
                 variant="outline"
-                onClick={() => setStep('vault_setup')}
+                onClick={() => setStep('quick_capture_setup')}
                 className="text-xs"
               >
                 I am an adult helper assisting on their behalf →
               </Button>
             </div>
+          </CardFooter>
+        </Card>
+      )}
+
+      {/* STEP 2D: Set up quick capture (Permissions in advance) */}
+      {step === 'quick_capture_setup' && (
+        <Card className="border-primary/20 shadow-lg">
+          <CardHeader>
+            <CardTitle className="text-xl font-bold">
+              {t('capture.onboardingTitle')}
+            </CardTitle>
+            <CardDescription className="text-sm pt-1">
+              {t('capture.onboardingSubtitle')}
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="space-y-4 pt-2">
+            <Banner variant="warning" title={t('capture.noIntimateTitle')}>
+              {t('capture.noIntimateBody')}
+            </Banner>
+
+            <div className="space-y-2 rounded-xl border border-border bg-surface/40 p-4">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-sm font-medium text-foreground">
+                  {t('capture.onboardingMediaLabel')}
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      await requestPersistentStorage();
+                      const stream = await requestMediaStream('video');
+                      stopMediaStream(stream);
+                      setMediaPermStatus(t('capture.onboardingMediaGranted'));
+                    } catch {
+                      setMediaPermStatus(t('capture.onboardingPermDenied'));
+                    }
+                  }}
+                >
+                  {t('capture.onboardingMediaBtn')}
+                </Button>
+              </div>
+              {mediaPermStatus && (
+                <p className="text-xs text-muted-foreground" role="status">
+                  {mediaPermStatus}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-2 rounded-xl border border-border bg-surface/40 p-4">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-sm font-medium text-foreground">
+                  {t('capture.onboardingLocationLabel')}
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      await requestDeviceLocation();
+                      setLocationPermStatus(t('capture.onboardingLocationGranted'));
+                    } catch {
+                      setLocationPermStatus(t('capture.onboardingPermDenied'));
+                    }
+                  }}
+                >
+                  {t('capture.onboardingLocationBtn')}
+                </Button>
+              </div>
+              <p className="text-[11px] text-muted-foreground">{t('capture.locationNote')}</p>
+              {locationPermStatus && (
+                <p className="text-xs text-muted-foreground" role="status">
+                  {locationPermStatus}
+                </p>
+              )}
+            </div>
+          </CardContent>
+
+          <CardFooter className="flex justify-between">
+            <Button type="button" variant="ghost" onClick={() => setStep('safety_gate_2')}>
+              ← {t('common.back')}
+            </Button>
+            <Button type="button" size="lg" onClick={() => setStep('vault_setup')}>
+              {t('capture.onboardingContinueBtn')}
+            </Button>
           </CardFooter>
         </Card>
       )}
@@ -473,6 +602,41 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({ onComplete }) =>
                 onChange={(e) => setConfirmPassphrase(e.target.value)}
                 placeholder={t('onboarding.confirmPassphrasePlaceholder')}
               />
+
+              {/* Optional Alternate Password Setup */}
+              <div className="rounded-lg border border-border bg-surface/40 p-3 space-y-3">
+                <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={enableAlternate}
+                    onChange={(e) => setEnableAlternate(e.target.checked)}
+                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span>{t('decoy.onboardingToggle')}</span>
+                </label>
+                <p className="text-[11px] text-muted-foreground pl-6">{t('decoy.onboardingHint')}</p>
+
+                {enableAlternate && (
+                  <div className="space-y-3 pt-1">
+                    <Field
+                      label={t('decoy.newLabel')}
+                      type="password"
+                      required
+                      value={alternatePassphrase}
+                      onChange={(e) => setAlternatePassphrase(e.target.value)}
+                      placeholder={t('decoy.newPlaceholder')}
+                    />
+                    <Field
+                      label={t('decoy.confirmLabel')}
+                      type="password"
+                      required
+                      value={confirmAlternatePassphrase}
+                      onChange={(e) => setConfirmAlternatePassphrase(e.target.value)}
+                      placeholder={t('decoy.confirmPlaceholder')}
+                    />
+                  </div>
+                )}
+              </div>
 
               {error && (
                 <div className="rounded-lg bg-danger/10 border border-danger/30 p-3 text-xs font-medium text-danger" role="alert">
