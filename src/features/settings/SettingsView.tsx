@@ -44,7 +44,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onNavigateHome,
 }) => {
   const { t, language, setLanguage } = useI18n();
-  const { wipe, activeKey, activePrivateKey, activeSlotIndex, isInitialized } = useVault();
+  const { wipe, activeKey, activePrivateKey, activeSlotIndex, isInitialized, setNotesMode } =
+    useVault();
 
   const [settings, setSettings] = useState<PlaintextSettings>({
     language: 'en',
@@ -390,7 +391,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <Checkbox
             label={t('settings.camouflage')}
             checked={settings.camouflageMode}
-            onChange={(e) => void updateSetting('camouflageMode', e.target.checked)}
+            onChange={(e) => {
+              const checked = e.target.checked;
+              setNotesMode(checked);
+              void updateSetting('camouflageMode', checked);
+            }}
           />
 
           <Field
@@ -404,11 +409,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <div className="flex flex-wrap gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setIsChangePassOpen(true)}>
                 <span aria-hidden="true">🔑</span>
-                <span>Change password</span>
-              </Button>
-              <Button type="button" variant="outline" onClick={() => setIsAltPassOpen(true)}>
-                <span aria-hidden="true">🛡️</span>
-                <span>{t('decoy.manageBtn')}</span>
+                <span>{t('settings.changePassBtn')}</span>
               </Button>
             </div>
           )}

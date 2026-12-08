@@ -46,9 +46,14 @@ export const MoreView: React.FC = () => {
 
       <details className="rounded-lg border border-border bg-surface/40 p-4 text-base text-muted-foreground">
         <summary className="cursor-pointer font-semibold text-foreground">
-          {t('more.howItWorksTitle')}
+          {t('about.title')}
         </summary>
-        <p className="mt-2 leading-relaxed text-base">{t('more.howItWorksBody')}</p>
+        <div className="mt-3 space-y-2.5 leading-relaxed text-base">
+          <p>{t('about.securityBody')}</p>
+          <p>{t('about.legalBody')}</p>
+          <p>{t('about.limitsBody')}</p>
+          <p>{t('about.verifyBody')}</p>
+        </div>
       </details>
     </div>
   );

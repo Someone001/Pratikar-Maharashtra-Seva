@@ -19,14 +19,14 @@ function neutralManifestPlugin(scopePath: string): Plugin {
       const notesManifest = {
         name: 'Notes',
         short_name: 'Notes',
-        description: 'Daily Notes & Task Checklist',
+        description: 'Personal notes and checklists',
         lang: 'en',
-        theme_color: '#0f172a',
-        background_color: '#0f172a',
+        theme_color: '#FAF6EE',
+        background_color: '#FAF6EE',
         display: 'standalone',
         orientation: 'portrait',
         scope: scopePath,
-        start_url: `${scopePath}#/`,
+        start_url: `${scopePath}#/notes`,
         icons: [
           {
             src: `${scopePath}icons/notes-192x192.png`,

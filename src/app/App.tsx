@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { HashRouter, Routes, Route, useNavigate, useParams } from 'react-router-dom';
+import { HashRouter, Routes, Route, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useVault } from '../features/vault/VaultContext';
 import { useI18n } from '../lib/i18n';
 import { getSettings, getCases } from '../lib/storage';
@@ -23,6 +23,8 @@ import { GuidedPathView } from '../features/guided/GuidedPathView';
 import { MoreView } from '../features/more/MoreView';
 import { QuickCaptureScreen } from '../features/capture/QuickCaptureScreen';
 import { QuickCaptureInboxView } from '../features/capture/QuickCaptureInboxView';
+import { NotesLockView } from '../features/notes/NotesLockView';
+import { NotesAppView } from '../features/notes/NotesAppView';
 
 // Case Detail Wrapper component that retrieves case by URL parameter
 const CaseDetailRouteWrapper: React.FC<{ activeCase: CaseRecord | null; onSelectCase: (c: CaseRecord) => void }> = ({
@@ -62,6 +64,9 @@ const AppContent: React.FC = () => {
   const {
     isInitialized,
     isUnlocked,
+    isNotesUnlocked,
+    notesMode,
+    setNotesMode,
     activeKey,
     activeSlotIndex,
     isLoading,
@@ -70,6 +75,19 @@ const AppContent: React.FC = () => {
   } = useVault();
   const { t } = useI18n();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.pathname === '/notes' && !notesMode) {
+      setNotesMode(true);
+    }
+  }, [location.pathname, notesMode, setNotesMode]);
+
+  useEffect(() => {
+    if (isUnlocked && location.pathname === '/notes') {
+      navigate('/', { replace: true });
+    }
+  }, [isUnlocked, location.pathname, navigate]);
 
   const [hasChosenLanguage, setHasChosenLanguage] = useState<boolean>(() => {
     try {
@@ -173,6 +191,13 @@ const AppContent: React.FC = () => {
         </button>
       </div>
     );
+  }
+
+  if (notesMode && !isUnlocked) {
+    if (isNotesUnlocked) {
+      return <NotesAppView />;
+    }
+    return <NotesLockView />;
   }
 
   if (!isInitialized && !hasChosenLanguage) {
