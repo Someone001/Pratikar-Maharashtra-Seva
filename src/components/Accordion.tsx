@@ -31,15 +31,15 @@ export const Accordion: React.FC<AccordionProps> = ({
   if (title && children) {
     const singleId = 'accordion-single-panel';
     return (
-      <div className={`rounded-xl border border-border bg-card overflow-hidden transition-all ${className}`}>
+      <div className={`rounded-card border border-border bg-card shadow-card overflow-hidden transition-all ${className}`}>
         <button
           type="button"
           aria-expanded={openSingle}
           aria-controls={singleId}
           onClick={() => setOpenSingle(!openSingle)}
-          className="flex w-full items-center justify-between p-4 text-left font-medium text-foreground hover:bg-surface/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex w-full items-center justify-between p-4 text-left font-bold text-strong hover:bg-surface/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <span className="text-sm font-semibold">{title}</span>
+          <span className="text-base font-bold">{title}</span>
           <svg
             className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${
               openSingle ? 'rotate-180 text-primary' : ''

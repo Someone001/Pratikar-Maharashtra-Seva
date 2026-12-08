@@ -48,12 +48,12 @@ export const Banner: React.FC<BannerProps> = ({
     <div
       role="region"
       aria-label={typeof title === 'string' ? title : 'Notification banner'}
-      className={`rounded-lg border p-4 flex items-start gap-3 ${variantStyles[variant]} ${className}`}
+      className={`rounded-card border p-4 shadow-card flex items-start gap-3 ${variantStyles[variant]} ${className}`}
       {...props}
     >
       {icon ?? defaultIcons[variant]}
-      <div className="space-y-1 flex-1 text-sm leading-relaxed">
-        {title && <h4 className="font-semibold">{title}</h4>}
+      <div className="space-y-1 flex-1 text-base leading-relaxed">
+        {title && <h4 className="font-bold text-strong">{title}</h4>}
         <div>{children}</div>
       </div>
     </div>

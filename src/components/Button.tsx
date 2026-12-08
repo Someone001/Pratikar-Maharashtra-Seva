@@ -1,7 +1,7 @@
 import React from 'react';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'hero';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
   leftIcon?: React.ReactNode;
@@ -26,14 +26,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref,
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-semibold rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none select-none';
+      'inline-flex items-center justify-center font-bold rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none select-none';
 
     const variantStyles = {
       primary: 'bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed',
+      hero: 'bg-hero-cta text-white hover:bg-hero-cta-hover focus-visible:ring-offset-navy',
       secondary:
-        'bg-background text-primary border border-primary hover:bg-primary-tint',
+        'bg-card text-primary border border-primary hover:bg-primary-tint',
       outline:
-        'border border-border bg-background text-foreground hover:bg-surface',
+        'border border-border bg-card text-foreground hover:bg-surface',
       ghost: 'bg-transparent text-primary hover:bg-primary-tint',
       danger: 'bg-danger text-danger-foreground hover:opacity-90',
     };

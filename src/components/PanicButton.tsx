@@ -4,12 +4,14 @@ export interface PanicButtonProps {
   redirectUrl?: string;
   onPanic?: () => void;
   className?: string;
+  variant?: 'default' | 'warm';
 }
 
 export const PanicButton: React.FC<PanicButtonProps> = ({
   redirectUrl = 'https://www.google.com',
   onPanic,
   className = '',
+  variant = 'default',
 }) => {
   const triggerQuickExit = React.useCallback(() => {
     try {
@@ -40,7 +42,11 @@ export const PanicButton: React.FC<PanicButtonProps> = ({
       onClick={triggerQuickExit}
       title="Quick Exit (Esc): Leaves site immediately"
       aria-label="Quick Exit: Leaves site immediately and purges active session keys"
-      className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border border-strong bg-strong px-3.5 py-2 text-base font-semibold text-white hover:opacity-90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${className}`}
+      className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border px-3.5 py-2 text-base font-bold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+        variant === 'warm'
+          ? 'border-quick-exit bg-quick-exit hover:bg-quick-exit-hover'
+          : 'border-strong bg-strong hover:opacity-90'
+      } ${className}`}
     >
       <svg
         className="h-4 w-4 text-white"

@@ -20,7 +20,7 @@ export const Card: React.FC<CardProps> = ({
 
   return (
     <div
-      className={`rounded-lg border p-5 ${variantStyles[variant]} ${className}`}
+      className={`rounded-card border p-5 shadow-card ${variantStyles[variant]} ${className}`}
       {...props}
     >
       {children}
@@ -43,7 +43,7 @@ export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({
   className = '',
   ...props
 }) => (
-  <h3 className={`text-lg font-semibold tracking-tight text-foreground ${className}`} {...props}>
+  <h3 className={`text-lg font-bold tracking-tight text-strong leading-snug ${className}`} {...props}>
     {children}
   </h3>
 );
