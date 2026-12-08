@@ -412,7 +412,11 @@
     "iosStep1": "Safari च्या टूलबारमधील Share बटणावर टॅप करा.",
     "iosStep2": "खाली स्क्रोल करा आणि \"Add to Home Screen\" वर टॅप करा.",
     "iosStorageTitle": "खाजगी जागा बनवण्यापूर्वी ॲप इन्स्टॉल करा",
-    "iosStorageWarning": "आयफोन आणि आयपॅडवर सफारी आणि होम स्क्रीन ॲपची जागा वेगळी असते. आधी ॲप इन्स्टॉल करा, नंतर पासकोड बनवा."
+    "iosStorageWarning": "आयफोन आणि आयपॅडवर सफारी आणि होम स्क्रीन ॲपची जागा वेगळी असते. आधी ॲप इन्स्टॉल करा, नंतर पासकोड बनवा.",
+    "installedStatus": "इन्स्टॉल झाले",
+    "notesLookHint": "हे तुमच्या फोनवर साध्या नोट्स ॲपसारखे दिसते",
+    "iosStepGuide": "आयफोन किंवा आयपॅडवर Share दाबा, नंतर Add to Home Screen निवडा.",
+    "manualInstallHint": "इन्स्टॉल करण्यासाठी ब्राउझर मेन्यू उघडा आणि Add to Home screen निवडा."
   },
   "home": {
     "title": "तुम्ही येथे सुरक्षित आहात",
@@ -543,6 +547,10 @@
     "emptyFolder": "येथे अजून कोणतीही नोंद नाही.",
     "untitled": "शीर्षक नसलेली नोंद",
     "today": "आज",
-    "yesterday": "काल"
+    "yesterday": "काल",
+    "addToHomeBtn": "होम स्क्रीनवर जोडा",
+    "installedStatus": "होम स्क्रीनवर जोडले",
+    "iosInstallHint": "आयफोन किंवा आयपॅडवर Share दाबा, नंतर Add to Home Screen निवडा.",
+    "manualInstallHint": "ब्राउझर मेन्यू उघडा आणि Add to Home screen निवडा."
   }
 }

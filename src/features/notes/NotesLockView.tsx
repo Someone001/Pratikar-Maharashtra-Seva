@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../lib/i18n';
 import { useVault } from '../vault/VaultContext';
+import { InstallButtons } from '../pwa/InstallButtons';
 import {
   capturePhotoFrame,
   startMediaCapture,
@@ -266,6 +267,7 @@ export const NotesLockView: React.FC = () => {
               )}
             </section>
           )}
+          <InstallButtons mode="notes" />
         </main>
       </div>
     </div>

@@ -412,7 +412,11 @@
     "iosStep1": "Tap the Share button in Safari's toolbar.",
     "iosStep2": "Scroll down and tap \"Add to Home Screen\".",
     "iosStorageTitle": "Install before creating your private space",
-    "iosStorageWarning": "On iPhone and iPad, Safari and a Home Screen app use separate storage. Install the app first, then set up your passcode."
+    "iosStorageWarning": "On iPhone and iPad, Safari and a Home Screen app use separate storage. Install the app first, then set up your passcode.",
+    "installedStatus": "Installed",
+    "notesLookHint": "Looks like a normal notes app on your phone",
+    "iosStepGuide": "On iPhone or iPad, tap Share, then Add to Home Screen.",
+    "manualInstallHint": "To install, open your browser menu and choose Add to Home screen."
   },
   "home": {
     "title": "You are safe here",
@@ -543,6 +547,10 @@
     "emptyFolder": "No notes here yet.",
     "untitled": "Untitled note",
     "today": "Today",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "addToHomeBtn": "Add to home screen",
+    "installedStatus": "Added to home screen",
+    "iosInstallHint": "On iPhone or iPad, tap Share, then Add to Home Screen.",
+    "manualInstallHint": "Open your browser menu and choose Add to Home screen."
   }
 }

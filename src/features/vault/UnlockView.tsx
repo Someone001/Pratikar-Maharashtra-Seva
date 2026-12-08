@@ -3,6 +3,7 @@ import { useI18n } from '../../lib/i18n';
 import { useVault } from './VaultContext';
 import { QuickCapturePanel } from '../capture/QuickCapturePanel';
 import { PwaInstallCard } from '../pwa/PwaInstallCard';
+import { InstallButtons } from '../pwa/InstallButtons';
 import { PanicButton } from '../../components/PanicButton';
 import {
   Button,
@@ -180,6 +181,7 @@ export const UnlockView: React.FC = () => {
       <QuickCapturePanel />
 
       <PwaInstallCard />
+      <InstallButtons mode="pratikar" />
 
       {/* Emergency Wipe Confirmation Modal */}
       <Dialog

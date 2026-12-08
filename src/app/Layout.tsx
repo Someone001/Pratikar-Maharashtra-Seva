@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigation } from './Navigation';
 import { useI18n } from '../lib/i18n';
+import { InstallButtons } from '../features/pwa/InstallButtons';
 
 export interface LayoutProps {
   children: React.ReactNode;
@@ -25,6 +26,9 @@ export const Layout: React.FC<LayoutProps> = ({ children, isCamouflage }) => {
           </p>
           <p className="max-w-xl mx-auto">{t('app.disclaimerNotice')}</p>
           <p className="text-xs pt-1 text-muted-foreground">{t('app.tamperNotice')}</p>
+          <div className="pt-3 flex justify-center">
+            <InstallButtons mode="pratikar" compact />
+          </div>
         </div>
       </footer>
     </div>

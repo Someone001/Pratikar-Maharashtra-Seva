@@ -412,7 +412,11 @@
     "iosStep1": "Safari के टूलबार में Share बटन पर टैप करें।",
     "iosStep2": "नीचे स्क्रॉल करें और \"Add to Home Screen\" पर टैप करें।",
     "iosStorageTitle": "निजी जगह बनाने से पहले ऐप इंस्टॉल करें",
-    "iosStorageWarning": "आईफोन और आईपैड में सफारी और होम स्क्रीन ऐप का स्टोरेज अलग होता है। पहले ऐप इंस्टॉल करें, फिर पासकोड बनाएं।"
+    "iosStorageWarning": "आईफोन और आईपैड में सफारी और होम स्क्रीन ऐप का स्टोरेज अलग होता है। पहले ऐप इंस्टॉल करें, फिर पासकोड बनाएं।",
+    "installedStatus": "इंस्टॉल हो गया",
+    "notesLookHint": "यह आपके फोन पर सामान्य नोट्स ऐप जैसा दिखता है",
+    "iosStepGuide": "आईफोन या आईपैड पर Share दबाएं, फिर Add to Home Screen चुनें।",
+    "manualInstallHint": "इंस्टॉल करने के लिए ब्राउज़र मेन्यू खोलें और Add to Home screen चुनें।"
   },
   "home": {
     "title": "आप यहाँ सुरक्षित हैं",
@@ -543,6 +547,10 @@
     "emptyFolder": "यहां अभी कोई नोट नहीं है।",
     "untitled": "बिना शीर्षक का नोट",
     "today": "आज",
-    "yesterday": "कल"
+    "yesterday": "कल",
+    "addToHomeBtn": "होम स्क्रीन पर जोड़ें",
+    "installedStatus": "होम स्क्रीन पर जोड़ा गया",
+    "iosInstallHint": "आईफोन या आईपैड पर Share दबाएं, फिर Add to Home Screen चुनें।",
+    "manualInstallHint": "ब्राउज़र मेन्यू खोलें और Add to Home screen चुनें।"
   }
 }
