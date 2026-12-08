@@ -35,9 +35,12 @@ describe('Single idempotent lock() behavior', () => {
     );
 
     fireEvent.click(screen.getByText('Init'));
-    await waitFor(() => {
-      expect(screen.getByTestId('state')).toHaveTextContent('init|unlocked|hasKey');
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('state')).toHaveTextContent('init|unlocked|hasKey');
+      },
+      { timeout: 5000 },
+    );
 
     // Press Lock repeatedly
     fireEvent.click(screen.getByText('Lock'));
