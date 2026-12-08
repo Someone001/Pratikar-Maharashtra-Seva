@@ -20,7 +20,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
       <div className="w-full space-y-1.5">
         <label
           htmlFor={inputId}
-          className="block text-sm font-medium text-foreground select-none"
+          className="block text-base font-medium text-foreground select-none"
         >
           {label}
           {required && <span className="ml-1 text-danger" aria-hidden="true">*</span>}
@@ -32,7 +32,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
           disabled={disabled}
           aria-invalid={!!error}
           aria-describedby={describedBy}
-          className={`w-full rounded-lg border bg-surface/40 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary disabled:opacity-50 disabled:cursor-not-allowed ${
+          className={`w-full rounded-lg border bg-surface/40 px-3.5 py-2.5 text-base text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary disabled:opacity-50 disabled:cursor-not-allowed ${
             error ? 'border-danger focus-visible:ring-danger' : 'border-border'
           } ${className}`}
           {...props}

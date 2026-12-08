@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Pratikar PWA E2E Journey', () => {
-  test('First-launch language picker -> Home -> Guided Path (<30s) -> Takedown Wizard -> More', async ({
+  test('First-launch language picker -> Home -> Guided Path (<30s) -> Takedown Wizard -> Done -> More', async ({
     page,
   }) => {
     await page.goto('/');
 
-    // 1. First launch: one-tap language picker -> straight to Home (no password wall)
+    // 1. First launch: one-tap language picker -> straight to Home
     await expect(page.getByText('Choose your language')).toBeVisible();
     await page.getByRole('button', { name: /English/i }).click();
 
@@ -24,18 +24,20 @@ test.describe('Pratikar PWA E2E Journey', () => {
     await page.getByRole('button', { name: /18 or older/i }).click();
     await expect(page.getByText('Do not pay money.')).toBeVisible();
 
-    // 4. 5-step Takedown Wizard
+    // 4. 3-step Takedown Wizard with platform auto-detect + Done screen
     await page.getByRole('button', { name: /Ask app to remove it/i }).click();
-    await expect(page.getByText('Which app or site is it on?')).toBeVisible();
+    await expect(page.getByText('Paste the link and pick the app')).toBeVisible();
+    await page.getByPlaceholder('https://instagram.com/...').fill('https://x.com/example/status/123');
+    await expect(page.getByLabel(/Which app or site/i)).toHaveValue('x-twitter');
     await page.getByRole('button', { name: /Next/i }).click();
-    await page.getByRole('button', { name: /Next/i }).click();
-    await page.getByRole('button', { name: /Next/i }).click();
-    await page.getByRole('button', { name: /Next/i }).click();
-    await page.getByRole('button', { name: /I sent it - start 24-hour timer/i }).click();
-    await expect(page.getByText('24-hour timer started')).toBeVisible();
+
+    await expect(page.getByText('Check your removal request')).toBeVisible();
+    await page.getByRole('button', { name: /Copy request & finish/i }).click();
+
+    await expect(page.getByText('You are done. Here is what happens next.')).toBeVisible();
     await expect(page.getByRole('button', { name: /Not removed yet\? Next step/i })).toBeVisible();
 
-    // 5. More -> Helplines & Try with sample data
+    // 5. More -> Helplines
     await page.getByRole('link', { name: /More/i }).click();
     await expect(page.getByText('More tools')).toBeVisible();
     await page.getByRole('button', { name: /Helplines/i }).click();

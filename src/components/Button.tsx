@@ -38,8 +38,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizeStyles = {
-      sm: 'px-3 py-1.5 text-xs min-h-[36px] gap-1.5',
-      md: 'px-4 py-2 text-sm min-h-[44px] gap-2', // min 44px for WCAG touch target
+      sm: 'px-3 py-1.5 text-sm min-h-[40px] gap-1.5',
+      md: 'px-4 py-2 text-base min-h-[48px] gap-2', // min 48px tap target & 16px text floor
       lg: 'px-6 py-3 text-base min-h-[48px] gap-2.5',
     };
 

@@ -21,7 +21,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
     <div className="mx-auto max-w-xl space-y-5">
       {/* Progress Indicator */}
       <div className="space-y-1.5" aria-label={t('guided.progressLabel')}>
-        <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+        <div className="flex items-center justify-between text-base font-semibold text-muted-foreground">
           <span>{t('guided.stepOf', { current: stepNumber, total: 5 })}</span>
           <span>{progressPct}%</span>
         </div>
@@ -37,12 +37,12 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
             <CardTitle className="text-xl font-bold">{t('guided.situationTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-sm text-muted-foreground">{t('guided.situationBody')}</p>
+            <p className="text-base text-muted-foreground">{t('guided.situationBody')}</p>
             <Button
               type="button"
               fullWidth
               size="lg"
-              className="min-h-[52px] justify-start gap-3 px-4"
+              className="min-h-[52px] justify-start gap-3 px-4 text-base"
               onClick={() => setStep('age')}
             >
               <span aria-hidden="true">⚠️</span>
@@ -53,7 +53,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
               variant="outline"
               fullWidth
               size="lg"
-              className="min-h-[52px] justify-start gap-3 px-4"
+              className="min-h-[52px] justify-start gap-3 px-4 text-base"
               onClick={() => setStep('age')}
             >
               <span aria-hidden="true">🌐</span>
@@ -64,7 +64,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
               variant="outline"
               fullWidth
               size="lg"
-              className="min-h-[52px] justify-start gap-3 px-4"
+              className="min-h-[52px] justify-start gap-3 px-4 text-base"
               onClick={() => setStep('age')}
             >
               <span aria-hidden="true">🖼️</span>
@@ -75,7 +75,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
               variant="outline"
               fullWidth
               size="lg"
-              className="min-h-[52px] justify-start gap-3 px-4"
+              className="min-h-[52px] justify-start gap-3 px-4 text-base"
               onClick={() => setStep('age')}
             >
               <span aria-hidden="true">❓</span>
@@ -92,13 +92,13 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
             <CardTitle className="text-xl font-bold">{t('guided.ageTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">{t('guided.ageBody')}</p>
+            <p className="text-base text-muted-foreground">{t('guided.ageBody')}</p>
             <div className="space-y-3">
               <Button
                 type="button"
                 fullWidth
                 size="lg"
-                className="min-h-[52px] justify-start gap-3 px-4"
+                className="min-h-[52px] justify-start gap-3 px-4 text-base"
                 onClick={() => setStep('action')}
               >
                 <span aria-hidden="true">🧑</span>
@@ -109,7 +109,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
                 fullWidth
                 size="lg"
                 variant="outline"
-                className="min-h-[52px] justify-start gap-3 px-4"
+                className="min-h-[52px] justify-start gap-3 px-4 text-base"
                 onClick={() => setStep('minor')}
               >
                 <span aria-hidden="true">🧒</span>
@@ -119,7 +119,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
             <Button
               type="button"
               variant="ghost"
-              className="min-h-[48px]"
+              className="min-h-[48px] text-base"
               onClick={() => setStep('situation')}
             >
               <span aria-hidden="true">←</span>
@@ -136,18 +136,18 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
             <CardTitle className="text-xl font-bold">{t('guided.minorTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">{t('guided.minorBody')}</p>
+            <p className="text-base text-muted-foreground">{t('guided.minorBody')}</p>
             <div className="space-y-2.5">
               <a
                 href="tel:1098"
-                className="flex min-h-[52px] items-center justify-between rounded-lg bg-primary px-4 py-3 text-sm font-bold text-primary-foreground"
+                className="flex min-h-[52px] items-center justify-between rounded-lg bg-primary px-4 py-3 text-base font-bold text-primary-foreground"
               >
                 <span>📞 {t('onboarding.minorCall1098')}</span>
                 <span>1098</span>
               </a>
               <SafeExternalLink
                 href="https://cybercrime.gov.in"
-                className="flex min-h-[52px] items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 text-sm font-semibold text-foreground hover:bg-surface/80"
+                className="flex min-h-[52px] items-center justify-between rounded-lg border border-border bg-surface px-4 py-3 text-base font-semibold text-foreground hover:bg-surface/80"
               >
                 <span>🌐 {t('onboarding.minorVisitNcrp')}</span>
                 <span className="text-primary underline">cybercrime.gov.in</span>
@@ -156,7 +156,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
             <Button
               type="button"
               variant="ghost"
-              className="min-h-[48px]"
+              className="min-h-[48px] text-base"
               onClick={() => setStep('age')}
             >
               <span aria-hidden="true">←</span>
@@ -173,14 +173,14 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
             <CardTitle className="text-xl font-bold">{t('guided.actionTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <ul className="space-y-2 rounded-lg border border-border bg-surface/50 p-4 text-sm text-foreground">
+            <ul className="space-y-2 rounded-lg border border-border bg-surface/50 p-4 text-base text-foreground">
               <li>• {t('guided.rule1')}</li>
               <li>• {t('guided.rule2')}</li>
               <li>• {t('guided.rule3')}</li>
             </ul>
 
             <Banner variant="info" title={t('guided.lawTitle')}>
-              {t('guided.lawOneLine')}
+              <span className="text-base">{t('guided.lawOneLine')}</span>
             </Banner>
 
             <div className="space-y-3 pt-1">
@@ -188,7 +188,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
                 type="button"
                 fullWidth
                 size="lg"
-                className="min-h-[52px] gap-2"
+                className="min-h-[52px] gap-2 text-base"
                 onClick={onStartTakedown}
               >
                 <span aria-hidden="true">✉️</span>
@@ -199,7 +199,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
                 fullWidth
                 size="lg"
                 variant="outline"
-                className="min-h-[52px] gap-2"
+                className="min-h-[52px] gap-2 text-base"
                 onClick={onOpenCapture}
               >
                 <span aria-hidden="true">🎙️</span>
@@ -210,7 +210,7 @@ export const GuidedPathView: React.FC<GuidedPathViewProps> = ({
             <Button
               type="button"
               variant="ghost"
-              className="min-h-[48px]"
+              className="min-h-[48px] text-base"
               onClick={() => setStep('age')}
             >
               <span aria-hidden="true">←</span>

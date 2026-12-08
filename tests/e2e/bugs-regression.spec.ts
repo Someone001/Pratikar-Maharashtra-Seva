@@ -12,10 +12,10 @@ test.describe('Bug Regression Suite (Playwright)', () => {
     await page.getByPlaceholder('123456').fill('112233');
     await page.getByRole('button', { name: /Save & continue/i }).click();
 
-    // Go to More -> Settings & Backup -> Emergency Delete
+    // Go to More -> Settings -> Emergency delete
     await page.getByRole('link', { name: /More/i }).click();
-    await page.getByRole('button', { name: /Settings & Backup/i }).click();
-    await page.getByRole('button', { name: /Wipe All Data from This Device/i }).click();
+    await page.getByRole('button', { name: /Settings/i }).click();
+    await page.getByRole('button', { name: /Emergency delete/i }).click();
     await page.getByPlaceholder('DELETE').fill('DELETE');
     await page.getByRole('button', { name: /Permanently Delete Everything/i }).click();
 
@@ -57,8 +57,9 @@ test.describe('Bug Regression Suite (Playwright)', () => {
     await page.getByRole('button', { name: 'Save Case' }).click();
 
     // Add evidence with long URL and Marathi/Hindi text
-    await page.getByRole('link', { name: /More/i }).click();
-    await page.getByRole('button', { name: /Proof timeline/i }).click();
+    await page.evaluate(() => {
+      window.location.hash = '#/evidence';
+    });
     await page.getByRole('button', { name: 'Add Evidence Record' }).first().click();
     const longUrl = 'https://example.com/' + 'very-long-segment-'.repeat(8);
     await page
@@ -67,8 +68,9 @@ test.describe('Bug Regression Suite (Playwright)', () => {
     await page.getByRole('button', { name: 'Save' }).click();
 
     // Open Police Summary
-    await page.getByRole('link', { name: /More/i }).click();
-    await page.getByRole('button', { name: /Police Summary/i }).click();
+    await page.evaluate(() => {
+      window.location.hash = '#/documents';
+    });
     await expect(page.getByText(/Case & Evidence Summary/i)).toBeVisible();
     await expect(page.getByText(/संमती नसलेली सामग्री/i)).toBeVisible();
 
