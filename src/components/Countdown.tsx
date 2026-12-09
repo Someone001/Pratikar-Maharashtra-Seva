@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { resolveEpochMs, TWENTY_FOUR_HOURS_MS } from '../lib/time';
 
 export interface CountdownProps {
+  sentAtMs?: number;
+  dueAtMs?: number;
   submittedAt?: string; // ISO 8601 string
   dueAt?: string; // Optional pre-calculated deadline, defaults to submittedAt + 24 hours
   deadline?: string;
@@ -10,6 +13,8 @@ export interface CountdownProps {
 }
 
 export const Countdown: React.FC<CountdownProps> = ({
+  sentAtMs,
+  dueAtMs,
   submittedAt,
   dueAt,
   deadline,
@@ -18,13 +23,16 @@ export const Countdown: React.FC<CountdownProps> = ({
   className = '',
 }) => {
   const effectiveDeadline = deadline || dueAt;
-  const targetDate = effectiveDeadline
-    ? new Date(effectiveDeadline).getTime()
-    : submittedAt
-      ? new Date(submittedAt).getTime() + 24 * 60 * 60 * 1000
-      : Date.now() + 24 * 60 * 60 * 1000;
+  const resolvedDue = resolveEpochMs(dueAtMs, effectiveDeadline);
+  const resolvedSent = resolveEpochMs(sentAtMs, submittedAt);
+  const targetDate =
+    resolvedDue !== null
+      ? resolvedDue
+      : resolvedSent !== null
+        ? resolvedSent + TWENTY_FOUR_HOURS_MS
+        : Date.now() + TWENTY_FOUR_HOURS_MS;
 
-  const totalDurationMs = 24 * 60 * 60 * 1000;
+  const totalDurationMs = TWENTY_FOUR_HOURS_MS;
 
   const [timeLeftMs, setTimeLeftMs] = useState<number>(() => targetDate - Date.now());
 
@@ -44,10 +52,11 @@ export const Countdown: React.FC<CountdownProps> = ({
 
   const isExpired = timeLeftMs <= 0;
   const absDiff = Math.abs(timeLeftMs);
+  const totalSeconds = isExpired ? Math.floor(absDiff / 1000) : Math.ceil(absDiff / 1000);
 
-  const hours = Math.floor(absDiff / (1000 * 60 * 60));
-  const minutes = Math.floor((absDiff % (1000 * 60 * 60)) / (1000 * 60));
-  const seconds = Math.floor((absDiff % (1000 * 60)) / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
 
   // Percentage elapsed from submission to deadline
   const elapsedMs = Math.max(0, totalDurationMs - timeLeftMs);

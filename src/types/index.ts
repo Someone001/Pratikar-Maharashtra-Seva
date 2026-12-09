@@ -136,9 +136,11 @@ export interface ReportRecord {
   platform: string;
   channel: ReportChannel;
   submittedAt: string;
+  sentAtMs?: number;
   referenceNumber?: string;
   linkIds: string[];
   dueAt: string; // Statutory 24-hour deadline
+  dueAtMs?: number;
   outcome: ReportOutcome;
   outcomeAt?: string;
   notes?: string;
