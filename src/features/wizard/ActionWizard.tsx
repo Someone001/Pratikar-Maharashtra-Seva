@@ -117,15 +117,17 @@ export const ActionWizard: React.FC<ActionWizardProps> = ({
     }
 
     if (activeCase && activeKey) {
-      const now = new Date();
-      const due = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+      const sentAtMs = Date.now();
+      const dueAtMs = sentAtMs + 24 * 60 * 60 * 1000;
       const report: ReportRecord = {
         id: crypto.randomUUID(),
         caseId: activeCase.id,
         platform: selectedPlatform?.displayName || selectedPlatformId,
         channel: 'platform',
-        submittedAt: now.toISOString(),
-        dueAt: due.toISOString(),
+        submittedAt: new Date(sentAtMs).toISOString(),
+        sentAtMs,
+        dueAt: new Date(dueAtMs).toISOString(),
+        dueAtMs,
         linkIds: matchingLinks.map((l) => l.id),
         outcome: 'pending',
         notes: 'Sent using Takedown Wizard',

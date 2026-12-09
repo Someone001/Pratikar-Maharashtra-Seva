@@ -12,6 +12,13 @@ import type {
 import platformsData from '../../data/platforms.json';
 import { generate24HourIcsFile, downloadIcsFile } from '../../lib/ics';
 import {
+  formatLocalDateTime,
+  parseLocalDateTimeInput,
+  resolveEpochMs,
+  toLocalDateTimeInputValue,
+  TWENTY_FOUR_HOURS_MS,
+} from '../../lib/time';
+import {
   Button,
   Card,
   CardHeader,
@@ -79,7 +86,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ activeCase }) => {
     setPlatform(activeCase.platforms[0] ? activeCase.platforms[0] : 'Instagram');
     setChannel('platform');
     setReferenceNumber('');
-    setSubmittedAt(new Date().toISOString().slice(0, 16)); // format for datetime-local
+    setSubmittedAt(toLocalDateTimeInputValue(Date.now()));
     setOutcome('pending');
     setNotes('');
     setIsModalOpen(true);
@@ -90,7 +97,8 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ activeCase }) => {
     setPlatform(r.platform);
     setChannel(r.channel);
     setReferenceNumber(r.referenceNumber || '');
-    setSubmittedAt(new Date(r.submittedAt).toISOString().slice(0, 16));
+    const existingMs = resolveEpochMs(r.sentAtMs, r.submittedAt);
+    setSubmittedAt(existingMs !== null ? toLocalDateTimeInputValue(existingMs) : toLocalDateTimeInputValue(Date.now()));
     setOutcome(r.outcome);
     setNotes(r.notes || '');
     setIsModalOpen(true);
@@ -100,20 +108,25 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ activeCase }) => {
     e.preventDefault();
     if (!activeKey) return;
 
-    const subDate = submittedAt ? new Date(submittedAt) : new Date();
-    const dueAt = new Date(subDate.getTime() + 24 * 60 * 60 * 1000).toISOString();
+    const nowMs = Date.now();
+    const parsedMs = submittedAt ? parseLocalDateTimeInput(submittedAt) : null;
+    // Do not allow a sent time in the future
+    const sentAtMs = parsedMs !== null ? Math.min(parsedMs, nowMs) : nowMs;
+    const dueAtMs = sentAtMs + TWENTY_FOUR_HOURS_MS;
 
     const reportRecord: ReportRecord = {
       id: editingReport ? editingReport.id : crypto.randomUUID(),
       caseId: activeCase.id,
       platform,
       channel,
-      submittedAt: subDate.toISOString(),
-      dueAt,
+      submittedAt: new Date(sentAtMs).toISOString(),
+      sentAtMs,
+      dueAt: new Date(dueAtMs).toISOString(),
+      dueAtMs,
       referenceNumber: referenceNumber.trim() || undefined,
       linkIds: links.map((l) => l.id),
       outcome,
-      outcomeAt: outcome !== 'pending' ? new Date().toISOString() : undefined,
+      outcomeAt: outcome !== 'pending' ? new Date(nowMs).toISOString() : undefined,
       notes: notes.trim() || undefined,
     };
 
@@ -181,7 +194,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ activeCase }) => {
                       </div>
                       <CardDescription className="text-xs">
                         Channel: {r.channel} • Submitted:{' '}
-                        {new Date(r.submittedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+                        {formatLocalDateTime(r.sentAtMs ?? r.submittedAt)}
                       </CardDescription>
                     </div>
 
@@ -195,7 +208,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ activeCase }) => {
 
                 <CardContent className="space-y-4">
                   {/* Countdown Timer */}
-                  <Countdown submittedAt={r.submittedAt} dueAt={r.dueAt} />
+                  <Countdown sentAtMs={r.sentAtMs} dueAtMs={r.dueAtMs} submittedAt={r.submittedAt} dueAt={r.dueAt} />
 
                   {r.notes && (
                     <div className="rounded-lg bg-surface/40 p-3 text-xs text-foreground/90">
