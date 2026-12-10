@@ -13,9 +13,11 @@ const SYSTEM_FONT = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", s
 
 export const NotesLockView: React.FC = () => {
   const { t, language, setLanguage } = useI18n();
-  const { isInitialized, notesMode, initVault, unlock, triggerQuickExit } = useVault();
+  const { isInitialized, notesMode, initVault, unlock, wipe, triggerQuickExit } = useVault();
 
   // First-run two-password setup
+  const [forceSetup, setForceSetup] = useState(false);
+  const logoTapTimesRef = useRef<number[]>([]);
   const [mainPass, setMainPass] = useState('');
   const [notesPass, setNotesPass] = useState('');
   const [setupError, setSetupError] = useState<string | null>(null);
@@ -76,7 +78,11 @@ export const NotesLockView: React.FC = () => {
       return;
     }
     setIsBusy(true);
+    if (forceSetup && isInitialized) {
+      await wipe();
+    }
     await initVault(mainPass, notesPass);
+    setForceSetup(false);
     setIsBusy(false);
     setMainPass('');
     setNotesPass('');
@@ -153,6 +159,18 @@ export const NotesLockView: React.FC = () => {
           <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
+              onClick={() => {
+                if (!isInitialized) return;
+                const now = Date.now();
+                const recent = logoTapTimesRef.current.filter((ts) => now - ts <= 1500);
+                recent.push(now);
+                if (recent.length >= 3) {
+                  logoTapTimesRef.current = [];
+                  setForceSetup(true);
+                } else {
+                  logoTapTimesRef.current = recent;
+                }
+              }}
               className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FEF3C7] text-xl border border-[#F59E0B]/40"
             >
               📝
@@ -193,7 +211,7 @@ export const NotesLockView: React.FC = () => {
         </header>
 
         <main className="space-y-5">
-          {!isInitialized ? (
+          {!isInitialized || forceSetup ? (
             <section className="rounded-2xl border border-[#E7DEC8] bg-[#FFFDF7] p-6 space-y-4">
               <div className="space-y-1">
                 <h2 className="text-xl font-semibold text-[#1C1917]">
